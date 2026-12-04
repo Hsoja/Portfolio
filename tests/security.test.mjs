@@ -86,7 +86,9 @@ test('external links go to allow-listed hosts and use rel="noopener noreferrer"'
   assert.ok(anchors.length >= 4);
   for (const [tag, url] of anchors) {
     assert.ok(ALLOWED_HOSTS.has(new URL(url).hostname), `unexpected host: ${url}`);
-    assert.match(tag, /target="_blank"/);
+    // Our own project sites open in the same tab: some in-app browsers ignore new tabs.
+    if (/^https:\/\/hsoja\.github\.io\//.test(url)) assert.doesNotMatch(tag, /target=/);
+    else assert.match(tag, /target="_blank"/);
     assert.match(tag, /rel="noopener noreferrer"/, `missing rel on ${url}`);
   }
 });
