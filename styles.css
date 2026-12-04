@@ -582,3 +582,13 @@ svg { display: block; max-width: 100%; }
   .case { transform: none !important; }
   .is-magnetic, .mag__inner { translate: none !important; }
 }
+
+/* ---------- Foco de noche: Operativa.ia y Quant-lab (no mueve el diseño) ---------- */
+.spotlit { position: relative; border-radius: var(--radius); transition: box-shadow 700ms var(--ease), background-color 700ms var(--ease); }
+.spotlit::after {
+  content: ""; position: absolute; left: 5%; right: 5%; bottom: 100%; height: 180px; pointer-events: none;
+  background: #fff; clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); opacity: 0; transition: opacity 900ms var(--ease);
+}
+.spotlit.is-lit { z-index: 5; background-color: var(--cream); box-shadow: 0 0 0 18px var(--cream), 0 0 90px 30px rgba(255, 255, 255, .45), 0 0 0 100vmax rgba(0, 0, 0, .6); }
+.spotlit.is-lit::after { opacity: .18; }
+@media (prefers-reduced-motion: reduce) { .spotlit, .spotlit::after { transition: none; } }
