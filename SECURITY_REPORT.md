@@ -5,6 +5,21 @@
 **Scope:** `index.html`, `styles.css`, `main.js`, `fonts/`, `_headers`, `serve.py` (local server), tests, scripts and CI workflows.
 **Verdict:** 🟡 **Approved with risks** (one low, accepted residual risk; see below).
 
+## Update 2026-12-04: spotlight effect (Operativa.ia and Quant-lab)
+
+Diff: `main.js` and `styles.css` only. **Verdict:** 🟡 approved with the already accepted low risk.
+
+| Check | Result |
+| --- | --- |
+| `node --test` (11) and `pytest` (51), build | ✅ Pass |
+| gitleaks 8.28.0 (full history of main and working tree) | ✅ No leaks |
+| Bandit (`serve.py`), Semgrep `p/javascript` (`main.js`), exposed-files scan | ✅ No findings |
+| Diff review | ✅ No network, storage, `innerHTML`, inline styles, dependencies or CSP changes |
+| Headless Chromium, 1280 px and 390 px | ✅ Effect turns on and off, no console errors |
+| Physical phone, screen reader, DAST | ⚠️ Not verified |
+
+Note: while a project is lit, the surrounding page is dimmed on purpose, so text outside it has lower contrast until you scroll on.
+
 ## Owner requirements
 
 Read-only page: no forms, no inputs, no passwords, no APIs, no photo of the owner and no precise location. Enforced by tests 10 and 11.

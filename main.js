@@ -26,6 +26,17 @@
   const fineMQ = matchMedia('(hover: hover) and (pointer: fine)');
   const motionOK = () => !reduceMQ.matches;
 
+  /* Foco de noche: se enciende solo mientras el proyecto ocupa el centro de la pantalla. */
+  const spots = ['p1-title', 'p4-title'].map((id) => $(`[aria-labelledby="${id}"]`)).filter(Boolean);
+  spots.forEach((el) => el.classList.add('spotlit'));
+  const light = () => spots.forEach((el) => {
+    const r = el.getBoundingClientRect();
+    el.classList.toggle('is-lit', r.top < window.innerHeight * 0.45 && r.bottom > window.innerHeight * 0.55);
+  });
+  window.addEventListener('scroll', light, { passive: true });
+  window.addEventListener('resize', light);
+  light();
+
   /* ======================================================================
      1. REVELADO AL HACER SCROLL (fade-up suave)
      ====================================================================== */
