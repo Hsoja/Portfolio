@@ -134,6 +134,9 @@ def test_external_links_are_safe_and_documented():
     allowed = (
         "https://github.com/Hsoja",
         "https://hsoja.github.io/TradePro/",
+        "https://hsoja.github.io/Operativa.ia/",
+        "https://hsoja.github.io/Gloz/",
+        "https://hsoja.github.io/quant-lab/",
         "https://www.linkedin.com/in/katherine-gonz",
     )
     for tag in re.findall(r"<a\s[^>]*href=\"https?://[^\"]+\"[^>]*>", HTML):
