@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => readFileSync(join(root, f), 'utf8');
-const html = read('index.html');
+const html = read('clasico.html');
 // HTML without comments (comments may legitimately *mention* forbidden patterns)
 const htmlCode = html.replace(/<!--[\s\S]*?-->/g, '');
 const js = read('main.js');

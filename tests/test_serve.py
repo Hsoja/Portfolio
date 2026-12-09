@@ -15,7 +15,7 @@ import serve  # noqa: E402
 
 # Lista de rutas esperadas: una ruta pública nueva que no esté aquí hace fallar la prueba.
 EXPECTED_ROUTES = {
-    "/", "/index.html", "/styles.css", "/main.js",
+    "/", "/index.html", "/clasico.html", "/styles.css", "/main.js",
     "/fonts/instrument-serif-latin-400-normal.woff2",
     "/fonts/instrument-serif-latin-400-italic.woff2",
     "/fonts/manrope-latin-wght-normal.woff2",
@@ -103,7 +103,7 @@ def test_binds_localhost_by_default():
 
 # ---------- front-end ----------
 # Sin comentarios: los comentarios pueden *mencionar* patrones prohibidos.
-HTML = re.sub(r"<!--.*?-->", "", (ROOT / "index.html").read_text(encoding="utf-8"), flags=re.S)
+HTML = re.sub(r"<!--.*?-->", "", (ROOT / "clasico.html").read_text(encoding="utf-8"), flags=re.S)
 JS = re.sub(r"/\*.*?\*/|^\s*//.*$", "", (ROOT / "main.js").read_text(encoding="utf-8"), flags=re.S | re.M)
 
 
