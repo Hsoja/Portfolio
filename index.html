@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0q6ul9UAHQbDXX064fy0Wk+x+8ifPl5j70qh3RsXFMo='; style-src 'sha256-kl6N9HJlHrZx9JskfKzhwC4JQU8/zmewrq7ESWcWE0o='; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-V0qxjzS6jhVB5/fp5izk3OEqW7nfEzz/JQS70W/Ev10='; style-src 'sha256-kl6N9HJlHrZx9JskfKzhwC4JQU8/zmewrq7ESWcWE0o='; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hsoja · Portafolio</title>
@@ -421,7 +421,16 @@ const WALK = [
   { p: [[1135, 592], [1200, 610], [1262, 634], [1335, 668]], v: 32, loop: false },
   { p: [[1005, 612], [1048, 596], [1088, 590]], v: 26, loop: false },
   { p: [[1060, 445], [1110, 460], [1150, 478]], v: 28, loop: false },
-  { p: [[1300, 625], [1340, 648], [1372, 664]], v: 28, loop: false }
+  { p: [[1300, 625], [1340, 648], [1372, 664]], v: 28, loop: false },
+  /* dentro de las alas */
+  { p: [[470, 245], [520, 270], [575, 293]], v: 18, loop: false, kind: 'person', shirt: '#4a78c4' },
+  { p: [[600, 235], [640, 255], [672, 264]], v: 14, loop: false },
+  { p: [[1290, 255], [1345, 285], [1395, 300]], v: 17, loop: false, kind: 'person', shirt: '#b5683f' },
+  { p: [[1560, 270], [1620, 300], [1660, 318]], v: 14, loop: false },
+  { p: [[470, 722], [540, 746], [600, 772]], v: 17, loop: false, kind: 'person', shirt: '#7a5aa8' },
+  { p: [[690, 800], [740, 820], [790, 835]], v: 14, loop: false },
+  { p: [[1330, 765], [1380, 790], [1420, 810]], v: 17, loop: false, kind: 'person', shirt: '#2f8a5c' },
+  { p: [[1800, 780], [1840, 800], [1870, 815]], v: 14, loop: false }
 ];
 const walkers = WALK.map((w, i) => {
   let pts = w.p.slice(); if (w.rev) pts.reverse();
@@ -431,7 +440,7 @@ const walkers = WALK.map((w, i) => {
     const a = pts[k], b = pts[(k + 1) % pts.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
     seg.push({ a, b, l, s: len }); len += l;
   }
-  return { pts, seg, len, v: w.v, loop: w.loop, off: hs(i, 3) * len + (w.shift || 0) * 40, phase: i * 1.7, pause: 0, id: i };
+  return { kind: w.kind, shirt: w.shirt, pts, seg, len, v: w.v, loop: w.loop, off: hs(i, 3) * len + (w.shift || 0) * 40, phase: i * 1.7, pause: 0, id: i };
 });
 function walkerPos(w, t) {
   // recorrido ida y vuelta (o circuito) con pausas en los extremos
@@ -939,6 +948,38 @@ function plazaLife(t) {
   });
 }
 
+const PS = ['..hhhhh..', '.hhhhhhh.', '.sssssss.', '.sesssse.', '..sssss..', '.CCCCCCC.', 'cCCCCCCCc', 'cCCCCCCCc', '.CCCCCCC.', '..ppppp..'];
+function personSprite(x, y, t, o) {
+  const s = 3, step = o.step, X0 = x - 4.5 * s, Y0 = y - 12 * s, bob = step ? 0 : 1;
+  ctx.globalAlpha = 0.3; ellipse(x, y - 1, 5 * s, 2, '#000'); ctx.globalAlpha = 1;
+  const pal = { h: '#4a3020', s: '#e8b98d', e: '#2a1f17', C: o.shirt || '#4a78c4', c: '#e8b98d', p: '#33384a' };
+  for (let r = 0; r < PS.length; r++) for (let q = 0; q < 9; q++) { const ch = PS[r][q]; if (ch === '.') continue; ctx.fillStyle = pal[ch]; ctx.fillRect(Math.round(X0 + q * s), Math.round(Y0 + (r + bob) * s), s, s); }
+  ctx.fillStyle = '#272a31';
+  const L = step ? [[2, 0], [5, 0]] : [[3, 0], [4, 0]];
+  L.forEach(l => { ctx.fillRect(Math.round(X0 + (l[0]) * s), Math.round(Y0 + 10 * s), 2 * s, s); ctx.fillRect(Math.round(X0 + (l[0]) * s), Math.round(Y0 + 11 * s), 2 * s, s); });
+}
+/* burbujas de trabajo sobre los personajes de cada ala */
+const BUB = [
+  [545, 205], [445, 245], [430, 315], [525, 345], [685, 260], [680, 175], [575, 260],
+  [1440, 260], [1515, 230], [1500, 290], [1570, 320], [1695, 235], [1750, 295], [1840, 260], [1885, 260],
+  [345, 760], [435, 795], [510, 835], [665, 805], [800, 760], [405, 745], [665, 720],
+  [1665, 655], [1620, 690], [1408, 765], [1472, 770], [1750, 675], [1760, 735], [1835, 735], [1590, 720]
+];
+const BG = ['</>', '✓', '{ }', '…', '!', '</>', '✓', '⚙'];
+function bubbles(t) {
+  ctx.font = '700 9px "JetBrains Mono", ui-monospace, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  BUB.forEach((b, i) => {
+    const per = 6 + hs(i, 51) * 5, ph = (t + hs(i, 52) * per) % per, dur = 1.9;
+    if (ph > dur) return;
+    const a = Math.min(1, ph / 0.2, (dur - ph) / 0.3), rise = Math.min(1, ph / 0.25), g = BG[Math.floor(t / per + i) % BG.length], w = Math.max(18, g.length * 6 + 10), h = 14;
+    const x = Math.round(fx(b[0])), y = Math.round(fy(b[1]) - 24 - rise * 6 - Math.sin(t * 3 + i) * 1);
+    ctx.globalAlpha = a; ctx.fillStyle = '#fffdf6'; ctx.fillRect(x - w / 2, y - h / 2, w, h); ctx.fillRect(x - 2, y + h / 2, 4, 3);
+    ctx.strokeStyle = '#2a1f17'; ctx.lineWidth = 1; ctx.strokeRect(x - w / 2 + 0.5, y - h / 2 + 0.5, w - 1, h - 1);
+    ctx.fillStyle = g === '✓' ? '#1e8a4a' : g === '!' ? '#c8452d' : '#2a1f17'; ctx.fillText(g, x, y + 1);
+  });
+  ctx.globalAlpha = 1; ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
+}
+
 function render() {
   const t = simT;
   sky(t);
@@ -954,10 +995,11 @@ function render() {
   const list = walkers.map(w => { const q = walkerPos(w, t); return { w, q }; }).sort((a, b) => a.q.y - b.q.y);
   for (const { w, q } of list) {
     const step = w.pausing ? 0 : Math.floor(t * 6 + w.phase) % 2;
-    robotSprite(Math.round(fx(q.x)), Math.round(fy(q.y)), t, { step, dir: q.dir, phase: w.phase, coffee: w.id === 2 || w.id === 5 });
+    if (w.kind === 'person') personSprite(Math.round(fx(q.x)), Math.round(fy(q.y)), t, { step, shirt: w.shirt }); else robotSprite(Math.round(fx(q.x)), Math.round(fy(q.y)), t, { step, dir: q.dir, phase: w.phase, coffee: w.id === 2 || w.id === 5 });
   }
   plazaLife(t);
   cottage(t);
+  bubbles(t);
   birds(t);
   clouds(t);
   ctx.restore();
