@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AiOfTx3Wkyll9MpgDf3U8Lo5+eEAHhFORGfU9uFKEns='; style-src 'sha256-79bPuEVA/R6xJA4H7kC2jXunMbpi5mIclOwCZS8Ao2A='; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sNDufti7K3hk8pJP4DEmfJxRcVvEF2XB8wIBvDffu+E='; style-src 'sha256-79bPuEVA/R6xJA4H7kC2jXunMbpi5mIclOwCZS8Ao2A='; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hsoja · Portafolio</title>
@@ -442,7 +442,7 @@ function sprite(c, name, x, y, hgt, t, o) {
 }
 
 /* ---------- Robots que caminan (coordenadas de la imagen original) ---------- */
-const LOOP = [[1030, 582], [1097, 614], [1166, 582], [1097, 548]];
+const LOOP = [[985, 548], [1035, 580], [1097, 590], [1160, 580], [1210, 548], [1160, 500], [1097, 490], [1035, 500]];
 const WALK = [
   { p: [[1000, 485], [1045, 510], [1085, 528]], v: 34, loop: false },
   { p: [[1130, 540], [1195, 518], [1265, 490], [1292, 472]], v: 34, loop: false },
@@ -452,6 +452,9 @@ const WALK = [
   { p: [[1005, 612], [1048, 596], [1088, 590]], v: 26, loop: false },
   { p: [[1060, 445], [1110, 460], [1150, 478]], v: 28, loop: false },
   { p: [[1300, 625], [1340, 648], [1372, 664]], v: 28, loop: false },
+  { p: [[960, 470], [1010, 440], [1060, 428]], v: 24, loop: false },
+  { p: [[1240, 600], [1285, 580], [1330, 560]], v: 26, loop: false },
+    { p: [[950, 590], [990, 612], [1030, 628]], v: 24, loop: false },
   /* dentro de las alas */
   { p: [[470, 245], [520, 270], [575, 293]], v: 18, loop: false, kind: 'person', shirt: '#4a78c4' },
   { p: [[600, 235], [640, 255], [672, 264]], v: 14, loop: false },
@@ -464,9 +467,18 @@ const WALK = [
   { p: [[540, 330], [580, 310], [620, 290]], v: 15, loop: false },
   { p: [[1700, 330], [1650, 305], [1610, 285]], v: 15, loop: false },
   { p: [[420, 780], [470, 800], [520, 820]], v: 15, loop: false },
-  { p: [[1700, 790], [1740, 810], [1780, 830]], v: 15, loop: false }
+  { p: [[1700, 790], [1740, 810], [1780, 830]], v: 15, loop: false },
+  { p: [[520, 290], [470, 265], [430, 245]], v: 13, loop: false },
+  { p: [[640, 300], [600, 280], [560, 262]], v: 12, loop: false },
+  { p: [[1420, 290], [1370, 268], [1320, 245]], v: 13, loop: false },
+  { p: [[1780, 340], [1730, 318], [1690, 296]], v: 12, loop: false },
+  { p: [[560, 800], [610, 825], [660, 845]], v: 13, loop: false },
+  { p: [[430, 740], [470, 765], [510, 785]], v: 12, loop: false },
+  { p: [[1480, 800], [1540, 825], [1600, 845]], v: 13, loop: false },
+  { p: [[1880, 770], [1840, 750], [1800, 735]], v: 12, loop: false }
 ];
-const SPRN = ['robotB', 'purple', 'robotC', 'hat', 'robotD', 'teal', 'robotB', 'orange', 'purple', 'robotC', 'orange', 'robotD', 'green', 'robotB', 'teal', 'robotC', 'hat', 'robotD', 'green', 'robotB', 'orange', 'robotC', 'teal', 'purple'];
+const SPRN = ['purple', 'robotC', 'hat', 'robotB', 'teal', 'robotD', 'orange', 'green', 'robotB', 'robotC', 'purple', 'hat', 'robotD', 'teal', 'robotB', 'orange', 'robotC', 'green', 'robotD', 'purple', 'hat', 'robotB', 'teal', 'robotC', 'orange', 'robotD', 'green', 'robotB', 'purple', 'robotC', 'teal', 'hat', 'robotD', 'orange', 'green', 'robotB', 'robotC', 'purple', 'teal', 'robotD', 'robotB', 'orange'];
+const SPRN_OLD = ['robotB', 'purple', 'robotC', 'hat', 'robotD', 'teal', 'robotB', 'orange', 'purple', 'robotC', 'orange', 'robotD', 'green', 'robotB', 'teal', 'robotC', 'hat', 'robotD', 'green', 'robotB', 'orange', 'robotC', 'teal', 'purple'];
 const walkers = WALK.map((w, i) => {
   let pts = w.p.slice(); if (w.rev) pts.reverse();
   let len = 0; const seg = [];
@@ -537,26 +549,35 @@ function ledsDraw(t) {
 }
 
 /* ---------- Fuente ---------- */
+let fCv = null;
 function fountain(t) {
-  const bx = fx(1097), by = fy(541);
+  const FS = 1.55, bx = fx(1097), by = fy(522);
+  if (!fCv && bg.width) {
+    const sx = 1003, sy = 508, sw = 194, sh = 96; fCv = document.createElement('canvas'); fCv.width = sw; fCv.height = sh;
+    const c = fCv.getContext('2d'); c.drawImage(bg, sx, sy, sw, sh, 0, 0, sw, sh);
+    c.globalCompositeOperation = 'destination-in';
+    const g = c.createRadialGradient(sw / 2, sh / 2, 0, sw / 2, sh / 2, sw / 2); g.addColorStop(0, '#000'); g.addColorStop(0.72, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.save(); c.translate(0, sh / 2); c.scale(1, sh / sw); c.translate(0, -sw / 2); c.fillStyle = g; c.fillRect(0, 0, sw, sw); c.restore();
+  }
+  if (fCv) { const dw = Math.round(fCv.width * K * FS), dh = Math.round(fCv.height * K * FS); ctx.imageSmoothingEnabled = false; ctx.drawImage(fCv, Math.round(bx - dw / 2), Math.round(fy(536) - dh / 2), dw, dh); }
   /* ondas */
   for (let k = 0; k < 2; k++) {
     const ph = (t * 0.7 + k * 0.5) % 1;
     ctx.globalAlpha = 0.8 * (1 - ph);
     ctx.strokeStyle = '#d9f4ff'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.ellipse(bx, by + 15, 6 + ph * 18, 2.5 + ph * 7, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(bx, by + 20, 10 + ph * 30, 4 + ph * 11, 0, 0, Math.PI * 2); ctx.stroke();
   }
   ctx.globalAlpha = 1;
   /* chorro */
-  const hgt = 15 + 7 * Math.sin(t * 2.4) + 3 * Math.sin(t * 5.1);
+  const hgt = 26 + 10 * Math.sin(t * 2.4) + 4 * Math.sin(t * 5.1);
   for (let i = 0; i < hgt; i += 2) {
-    const w = i > hgt - 5 ? 2 : 4;
-    rc(bx - w / 2, by + 8 - i, w, 2, i > hgt - 6 ? '#ffffff' : (i % 4 ? '#bfe9ff' : '#e8f8ff'));
+    const w = i > hgt - 6 ? 3 : 6;
+    rc(bx - w / 2, by + 14 - i, w, 2, i > hgt - 6 ? '#ffffff' : (i % 4 ? '#bfe9ff' : '#e8f8ff'));
   }
   /* gotas */
-  for (let k = 0; k < 8; k++) {
-    const ph = (t * 1.1 + k / 8) % 1, dir = k % 2 ? 1 : -1, sp = 6 + (k % 4) * 3;
-    const gx = bx + dir * sp * ph * 1.6, gy = by + 8 - hgt + 14 * ph - 18 * ph * (1 - ph) * 2 + 24 * ph * ph;
+  for (let k = 0; k < 14; k++) {
+    const ph = (t * 1.1 + k / 14) % 1, dir = k % 2 ? 1 : -1, sp = 8 + (k % 4) * 4;
+    const gx = bx + dir * sp * ph * 2.4, gy = by + 14 - hgt + 14 * ph - 18 * ph * (1 - ph) * 2 + 24 * ph * ph;
     ctx.globalAlpha = 1 - ph * 0.5; rc(gx, gy, 2, 2, '#cfeeff'); ctx.globalAlpha = 1;
   }
 }
@@ -923,7 +944,7 @@ cotImg.onload = () => { cotOk = true; }; signImg.onload = () => { signOk = true;
 cotImg.src = $('cotdata').getAttribute('data-src'); signImg.src = $('signdata').getAttribute('data-src');
 function cottage(t) {
   if (!cotOk || !signOk) return;
-  const cw = Math.round(150 * K), ch = Math.round(cw * cotImg.height / cotImg.width), cx = fx(1100), by = fy(688);
+  const cw = Math.round(184 * K), ch = Math.round(cw * cotImg.height / cotImg.width), cx = fx(1100), by = fy(716);
   const x0 = Math.round(cx - cw / 2), y0 = Math.round(by - ch), hot = hover === 'centro';
   const bob = Math.round(Math.sin(t * 2) * 1);
   ctx.save(); ctx.translate(0, bob);
@@ -961,7 +982,7 @@ function plazaLife(t) {
   const night = 1 - mix * 0.8;
   ctx.globalCompositeOperation = 'lighter';
   /* halo de la fuente */
-  const fxp = fx(1097), fyp = fy(550), fr = 120 * K * 1.6, fg = ctx.createRadialGradient(fxp, fyp, 2, fxp, fyp, fr);
+  const fxp = fx(1097), fyp = fy(550), fr = 170 * K * 1.6, fg = ctx.createRadialGradient(fxp, fyp, 2, fxp, fyp, fr);
   fg.addColorStop(0, 'rgba(120,200,255,' + (0.22 * night + 0.05) * (0.8 + 0.2 * Math.sin(t * 2)) + ')'); fg.addColorStop(1, 'rgba(120,200,255,0)'); ctx.fillStyle = fg; ctx.fillRect(fxp - fr, fyp - fr, 2 * fr, 2 * fr);
   /* destellos en el agua */
   for (let i = 0; i < 6; i++) { const a = (t * 0.8 + i * 1.05) % 6.283, sx = fxp + Math.cos(a) * 26 * K * 1.6, sy = fyp + 10 * K * 1.6 + Math.sin(a) * 9 * K * 1.6; ctx.globalAlpha = 0.5 + 0.5 * Math.sin(t * 5 + i * 2); ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(sx), Math.round(sy), 2, 2); }
@@ -1031,7 +1052,7 @@ function render() {
   PODS.forEach((p, i) => zzz(fx(p[0]), fy(p[1]), t, i, p[2]));
   const list = walkers.map(w => { const q = walkerPos(w, t); return { w, q }; }).sort((a, b) => a.q.y - b.q.y);
   for (const { w, q } of list) {
-    sprite(ctx, w.spr, Math.round(fx(q.x)), Math.round(fy(q.y)), 44, t, { dir: q.dir, phase: w.phase, still: w.pausing });
+    sprite(ctx, w.spr, Math.round(fx(q.x)), Math.round(fy(q.y)), (w.id < 12 ? 46 : 42), t, { dir: q.dir, phase: w.phase, still: w.pausing });
   }
   plazaLife(t);
   cottage(t);
