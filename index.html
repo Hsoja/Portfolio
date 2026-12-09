@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-68D5Gaf7/R2m69ZtFhp/xUXs/o95VSsa8hI465oovU4='; style-src 'sha256-kl6N9HJlHrZx9JskfKzhwC4JQU8/zmewrq7ESWcWE0o='; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0q6ul9UAHQbDXX064fy0Wk+x+8ifPl5j70qh3RsXFMo='; style-src 'sha256-kl6N9HJlHrZx9JskfKzhwC4JQU8/zmewrq7ESWcWE0o='; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hsoja · Portafolio</title>
@@ -908,6 +908,37 @@ function cottage(t) {
   const sa = 0.5 + 0.5 * Math.sin(t * 4), u = Math.max(2, Math.round(3 * K * 1.6)); ctx.globalAlpha = 0.45 + 0.55 * sa; ctx.fillStyle = '#FFE08A';
   const tx = x0 + cw * 0.08, ty = y0 + ch * 0.1; ctx.fillRect(tx, ty - u, u, 3 * u); ctx.fillRect(tx - u, ty, 3 * u, u); ctx.globalAlpha = 1;
 }
+/* ---------- Plaza del mapa: farolas, luciérnagas y brillo del agua ---------- */
+const PL_LAMPS = [[935, 441], [1240, 455], [897, 550], [1325, 532], [1154, 396], [1006, 502], [1207, 502], [1020, 600], [1325, 613], [897, 626]];
+const FLIES = Array.from({ length: 16 }, (_, i) => ({ cx: 1097 + (hs(i, 31) - 0.5) * 560, cy: 520 + (hs(i, 32) - 0.5) * 220, rx: 14 + hs(i, 33) * 26, ry: 8 + hs(i, 34) * 14, sp: 0.4 + hs(i, 35) * 0.7, ph: hs(i, 36) * 6.283 }));
+function plazaLife(t) {
+  const night = 1 - mix * 0.8;
+  ctx.globalCompositeOperation = 'lighter';
+  /* halo de la fuente */
+  const fxp = fx(1097), fyp = fy(550), fr = 120 * K * 1.6, fg = ctx.createRadialGradient(fxp, fyp, 2, fxp, fyp, fr);
+  fg.addColorStop(0, 'rgba(120,200,255,' + (0.22 * night + 0.05) * (0.8 + 0.2 * Math.sin(t * 2)) + ')'); fg.addColorStop(1, 'rgba(120,200,255,0)'); ctx.fillStyle = fg; ctx.fillRect(fxp - fr, fyp - fr, 2 * fr, 2 * fr);
+  /* destellos en el agua */
+  for (let i = 0; i < 6; i++) { const a = (t * 0.8 + i * 1.05) % 6.283, sx = fxp + Math.cos(a) * 26 * K * 1.6, sy = fyp + 10 * K * 1.6 + Math.sin(a) * 9 * K * 1.6; ctx.globalAlpha = 0.5 + 0.5 * Math.sin(t * 5 + i * 2); ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(sx), Math.round(sy), 2, 2); }
+  ctx.globalAlpha = 1;
+  /* resplandor de las farolas */
+  PL_LAMPS.forEach((l, i) => {
+    const f = 0.75 + 0.2 * Math.sin(t * (2 + hs(i, 41) * 2) + i * 2.1) + 0.05 * Math.sin(t * 13 + i), x = fx(l[0]), y = fy(l[1]) - 12, r = 52 * K * 1.7;
+    const gr = ctx.createRadialGradient(x, y, 1, x, y, r); gr.addColorStop(0, 'rgba(255,196,100,' + (0.3 * f * night) + ')'); gr.addColorStop(1, 'rgba(255,196,100,0)'); ctx.fillStyle = gr; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+  });
+  /* luciérnagas */
+  FLIES.forEach((p, i) => { const a = t * p.sp + p.ph, x = fx(p.cx + Math.cos(a) * p.rx), y = fy(p.cy + Math.sin(a * 1.3) * p.ry); ctx.globalAlpha = night * (0.35 + 0.65 * Math.max(0, Math.sin(t * 2.4 + i * 1.9))); ctx.fillStyle = '#ffe58a'; ctx.fillRect(Math.round(x), Math.round(y), 2, 2); ctx.globalAlpha *= 0.35; ctx.fillRect(Math.round(x) - 1, Math.round(y) - 1, 4, 4); });
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  /* postes de las farolas */
+  PL_LAMPS.forEach((l, i) => {
+    const x = Math.round(fx(l[0])), y = Math.round(fy(l[1])), f = 0.8 + 0.2 * Math.sin(t * 3 + i * 1.7);
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(x - 3, y, 9, 2);
+    ctx.fillStyle = '#4a3220'; ctx.fillRect(x, y - 12, 3, 12);
+    ctx.fillStyle = '#2f2118'; ctx.fillRect(x - 3, y - 18, 9, 3); ctx.fillRect(x - 3, y - 11, 9, 2);
+    ctx.fillStyle = mixc([255, 205, 95], [255, 235, 170], mix); ctx.fillRect(x - 2, y - 16, 7, 5);
+    ctx.globalAlpha = f; ctx.fillStyle = '#fff6c9'; ctx.fillRect(x, y - 15, 3, 3); ctx.globalAlpha = 1;
+  });
+}
+
 function render() {
   const t = simT;
   sky(t);
@@ -925,6 +956,7 @@ function render() {
     const step = w.pausing ? 0 : Math.floor(t * 6 + w.phase) % 2;
     robotSprite(Math.round(fx(q.x)), Math.round(fy(q.y)), t, { step, dir: q.dir, phase: w.phase, coffee: w.id === 2 || w.id === 5 });
   }
+  plazaLife(t);
   cottage(t);
   birds(t);
   clouds(t);
