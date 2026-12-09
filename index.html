@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dd/O9IAE+WzAUUK236J4ZyNL7azguI7QL7FoL/37qzg='; style-src 'sha256-79bPuEVA/R6xJA4H7kC2jXunMbpi5mIclOwCZS8Ao2A='; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aCWnK1c66WQ625TCBBpyFVYh2zOkqchUhYvzm5ivqj0='; style-src 'sha256-79bPuEVA/R6xJA4H7kC2jXunMbpi5mIclOwCZS8Ao2A='; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hsoja · Portafolio</title>
@@ -562,25 +562,37 @@ function ledsDraw(t) {
 }
 
 /* ---------- Fuente ---------- */
-let fCv = null;
+let fPx = null;
+const FPW = 92, FPH = 46;
+function fEll(c, cx, cy, rx, ry, col) {
+  c.fillStyle = col;
+  for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry)))); c.fillRect(cx - w, cy + y, 2 * w + 1, 1); }
+}
+function fountainPixels(t) {
+  if (!fPx) { fPx = document.createElement('canvas'); fPx.width = FPW; fPx.height = FPH; }
+  const c = fPx.getContext('2d'), cx = 46, cy = 23; c.clearRect(0, 0, FPW, FPH);
+  const gr = ['#4f8a38', '#467d31', '#5a9440'];
+  /* base de césped y sombra del borde */
+  for (let y = -21; y <= 21; y++) { const w = Math.round(45 * Math.sqrt(Math.max(0, 1 - (y * y) / 441))); for (let x = -w; x <= w; x++) { c.fillStyle = gr[(hs(x + 50, y + 50) * 3) | 0]; c.fillRect(cx + x, cy + y, 1, 1); } }
+  fEll(c, cx, cy + 2, 37, 18, '#2f4b2a');
+  /* adoquines del borde */
+  for (let y = -17; y <= 17; y++) { const w = Math.round(36 * Math.sqrt(Math.max(0, 1 - (y * y) / 289))); for (let x = -w; x <= w; x++) { const h = hs(((x + 40) >> 2) + 9, ((y + 20) >> 1) + 3); c.fillStyle = y > 4 ? (h > 0.5 ? '#9aa3a8' : '#8a9398') : (h > 0.5 ? '#e4e8ea' : '#cfd5d8'); c.fillRect(cx + x, cy + y, 1, 1); } }
+  fEll(c, cx, cy, 30, 14, '#7e878c');
+  fEll(c, cx, cy - 1, 29, 13, '#d9dfe2');
+  /* agua con degradado y ondas */
+  for (let y = -12; y <= 12; y++) { const w = Math.round(27 * Math.sqrt(Math.max(0, 1 - (y * y) / 144))), k = Math.abs(y) / 12; c.fillStyle = k < 0.35 ? '#6fd0f5' : k < 0.7 ? '#43b4ea' : '#2c97d8'; c.fillRect(cx - w, cy - 1 + y, 2 * w + 1, 1); }
+  for (let k = 0; k < 3; k++) { const ph = (t * 0.55 + k / 3) % 1; c.globalAlpha = 0.9 * (1 - ph); c.strokeStyle = '#eafaff'; c.lineWidth = 1; const rx = 5 + ph * 21, ry = 2 + ph * 9; c.beginPath(); for (let a = 0; a < 6.3; a += 0.12) { const x = Math.round(cx + Math.cos(a) * rx), y = Math.round(cy - 1 + Math.sin(a) * ry); c.rect(x, y, 1, 1); } c.stroke(); c.fillStyle = '#eafaff'; for (let a = 0; a < 6.3; a += 0.18) c.fillRect(Math.round(cx + Math.cos(a) * rx), Math.round(cy - 1 + Math.sin(a) * ry), 1, 1); }
+  c.globalAlpha = 1;
+  for (let k = 0; k < 14; k++) { const a = hs(k, 5) * 6.283, r = 0.3 + hs(k, 6) * 0.65, on = Math.sin(t * 3 + k * 1.7) > 0.3; if (on) { c.fillStyle = '#ffffff'; c.fillRect(Math.round(cx + Math.cos(a) * 25 * r), Math.round(cy - 1 + Math.sin(a) * 11 * r), 1, 1); } }
+  /* pedestal central */
+  fEll(c, cx, cy - 1, 4, 2, '#a9b1b6'); fEll(c, cx, cy - 2, 3, 1, '#e4e8ea');
+}
 function fountain(t) {
-  const FS = 2.15, bx = fx(1097), cy = fy(512), sc = Math.max(0.8, K * 1.9);
-  if (!fCv && bg.width) {
-    const sx = 985, sy = 498, sw = 224, sh = 112; fCv = document.createElement('canvas'); fCv.width = sw; fCv.height = sh;
-    const c = fCv.getContext('2d'); c.drawImage(bg, sx, sy, sw, sh, 0, 0, sw, sh);
-    c.globalCompositeOperation = 'destination-in';
-    c.save(); c.translate(sw / 2, sh / 2); c.scale(1, sh / sw); const g = c.createRadialGradient(0, 0, 0, 0, 0, sw / 2);
-    g.addColorStop(0, '#000'); g.addColorStop(0.7, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(-sw / 2, -sw / 2, sw, sw); c.restore();
-  }
-  if (fCv) { const dw = Math.round(fCv.width * K * FS), dh = Math.round(fCv.height * K * FS); ctx.imageSmoothingEnabled = false; ctx.drawImage(fCv, Math.round(bx - dw / 2), Math.round(cy - dh / 2), dw, dh); }
+  const bx = fx(1097), cy = fy(512), sc = Math.max(0.8, K * 1.9);
+  fountainPixels(t);
+  const dw0 = 260 * K, s = Math.max(1, Math.round(dw0 / FPW)), dw = FPW * s, dh = FPH * s;
+  ctx.imageSmoothingEnabled = false; ctx.drawImage(fPx, Math.round(bx - dw / 2), Math.round(cy - dh / 2), dw, dh);
   const by = cy + 4 * sc;
-  /* agua que brilla y ondas */
-  for (let k = 0; k < 3; k++) {
-    const ph = (t * 0.6 + k / 3) % 1;
-    ctx.globalAlpha = 0.85 * (1 - ph); ctx.strokeStyle = k % 2 ? '#d9f4ff' : '#9fdcff'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(bx, by + 4 * sc, (10 + ph * 46) * sc, (4 + ph * 17) * sc, 0, 0, Math.PI * 2); ctx.stroke();
-  }
-  ctx.globalAlpha = 1;
   const px = Math.max(2, Math.round(2.2 * sc));
   /* chorro central alto */
   const hgt = (34 + 9 * Math.sin(t * 2.4) + 4 * Math.sin(t * 5.1)) * sc;
