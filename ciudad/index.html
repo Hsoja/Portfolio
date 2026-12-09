@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fVR/NBGddtimmvbX2GeclNx7i1VmqLiDVxUboU3/uwA='; style-src 'sha256-3OmuFGwoMxsvvBEPoEv/s/GLKp4xm3DU8kOM34XL3kw='; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UcxU+GTe5sXWmaxEqoAI0Hakj9q1ImJMF0p2CNgQ7/Q='; style-src 'sha256-LBeISC/x7b25uAo5TL38Z2g4Q3HKCHyIB7cX0/nwYeU='; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hsoja · Portafolio</title>
@@ -194,7 +194,31 @@ body.day #tip{background:#fff;color:#2a1f17}
 .contact .btn{color:var(--ink);background:#fff}
 .contact .btn:hover,.contact .btn:focus-visible{background:var(--acc);color:#fff;outline:2px solid var(--gold);outline-offset:3px}
 .ct-c{margin:36px 0 0;font-size:13px;color:var(--slate)}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}</style>
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.homes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.home{position:relative;background:#fff;border:2px solid #E3D3BE;border-radius:14px;padding:8px 8px 10px;display:flex;flex-direction:column;gap:5px;animation:hpop 9s ease-in-out infinite both}
+.hsvg{width:100%;height:auto;display:block;border-radius:8px;background:#FDF3E3}
+.hn{font:700 12px/1.2 var(--sans);color:var(--ink)}
+.hr{font:600 10px/1 "JetBrains Mono",monospace;color:var(--slate)}
+.home .sk{display:block;height:7px;border-radius:4px;background:#EADFCB}
+.win{animation:wl 3.2s steps(1) infinite}.w2{animation-delay:1.1s}
+.ring{position:absolute;inset:-2px;border:3px solid #C8452D;border-radius:14px;opacity:0;animation:rg 9s ease-in-out infinite}
+.heart{position:absolute;right:6px;top:6px;width:22px;height:20px;transform:scale(0);animation:ht 9s ease-in-out infinite}
+.cmp{margin-top:12px;background:#fff;border:2px solid #E3D3BE;border-radius:14px;padding:10px 12px;animation:cmpin 9s ease-in-out infinite both}
+.cmp-t{font:600 11px/1 "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--slate)}
+.cmp-b{margin-top:8px;display:grid;gap:6px}
+.cmp-r{display:grid;grid-template-columns:48px 1fr;grid-template-rows:6px 6px;column-gap:8px;row-gap:3px;align-items:center}
+.cmp-r em{grid-row:1/3;font:600 10px var(--sans);font-style:normal;color:var(--slate)}
+.cmp-r i{display:block;height:6px;border-radius:3px;transform-origin:left;animation:cg 9s ease-in-out infinite}
+.ca{background:#B5683F}.cb{background:#C4B8A8}
+@keyframes hpop{0%{opacity:0;transform:translateY(12px) scale(.9)}9%,92%{opacity:1;transform:none}100%{opacity:0;transform:translateY(0)}}
+@keyframes wl{0%{fill:#FFE9A8}60%{fill:#F2C86B}80%{fill:#FFE9A8}}
+@keyframes rg{0%,34%{opacity:0}40%,90%{opacity:1}100%{opacity:0}}
+@keyframes ht{0%,34%{transform:scale(0)}40%{transform:scale(1.4)}46%,90%{transform:scale(1)}100%{transform:scale(0)}}
+@keyframes cmpin{0%,50%{opacity:0;transform:translateY(8px)}60%,92%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes cg{0%,58%{transform:scaleX(0)}72%,92%{transform:scaleX(1)}100%{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.home,.ring,.heart,.cmp,.cmp-r i,.win{animation:none}.ring,.heart{opacity:1;transform:none}}
+@media (max-width:420px){.homes{gap:6px}.home{padding:6px}.hn{font-size:11px}}</style>
 </head>
 <body>
 <header class="tb">
@@ -522,7 +546,54 @@ function chatMock(title, lines, pills) {
   return m;
 }
 function mockOperativa() { return chatMock('Asistente · web y WhatsApp', ['Hola, ¿tienen disponibilidad esta semana?', '¡Claro! ¿Qué día te acomoda?', 'Mañana por la tarde.'], ['Lead capturado', 'Cobertura ✓', 'Reserva + depósito']); }
-function mockGloz() { return chatMock('Gloz · busca tu hogar', ['Hola, busco un departamento con 2 habitaciones.', '¡Claro! Tengo 3 opciones.', '¿Puedo guardar la segunda?'], ['Búsqueda guardada', 'Ficha clara', 'Favorito guardado']); }
+function houseSvg(c) {
+  const sv = svgEl('svg', { viewBox: '0 0 64 50', class: 'hsvg', focusable: 'false', 'shape-rendering': 'crispEdges' });
+  const r = (x, y, w, h, f, cl) => { const a = { x, y, width: w, height: h, fill: f }; if (cl) a.class = cl; sv.append(svgEl('rect', a)); };
+  r(0, 44, 64, 6, '#9DB48A');
+  r(6, 40, 14, 4, '#7E9A6C'); r(8, 36, 10, 4, '#7E9A6C'); r(10, 32, 6, 4, '#6B875B'); r(12, 40, 2, 6, '#7A5A3A');
+  r(24, 20, 34, 24, c.wall);
+  r(24, 40, 34, 4, c.shade);
+  sv.append(svgEl('polygon', { points: '20,22 41,8 62,22', fill: c.roof }));
+  sv.append(svgEl('polygon', { points: '20,22 62,22 62,25 20,25', fill: c.roofd }));
+  r(50, 8, 5, 10, c.roofd);
+  r(32, 28, 7, 7, '#FFE9A8', 'win w1'); r(46, 28, 7, 7, '#FFE9A8', 'win w2');
+  r(40, 34, 6, 10, '#7A5A3A');
+  r(45, 39, 1, 1, '#E0B84A');
+  return sv;
+}
+function mockGloz() {
+  const [m, body] = mockFrame('Gloz · tus favoritos'); m.classList.add('homesmock');
+  const grid = el('div', 'homes');
+  const CS = [
+    { wall: '#F2E3CD', shade: '#D9C4A5', roof: '#B5683F', roofd: '#8E4D2B', n: '2 hab', p: 'Depto Centro' },
+    { wall: '#F6D9C4', shade: '#E0B99C', roof: '#9C5A3C', roofd: '#7A4128', n: '2 hab', p: 'Casa Jardín' },
+    { wall: '#E6E0D2', shade: '#CFC6B1', roof: '#A8794F', roofd: '#85593A', n: '3 hab', p: 'Depto Parque' },
+  ];
+  CS.forEach((c, i) => {
+    const card = el('div', 'home hc' + (i + 1)); card.style.animationDelay = (i * 0.25) + 's';
+    card.append(houseSvg(c));
+    card.append(el('span', 'hn', c.p));
+    const sk = el('i', 'sk'); sk.style.width = (i === 1 ? 70 : 90 - i * 18) + '%'; card.append(sk);
+    card.append(el('span', 'hr', c.n));
+    if (i === 1) {
+      card.append(el('span', 'ring'));
+      const h = svgEl('svg', { viewBox: '0 0 12 11', class: 'heart', focusable: 'false', 'shape-rendering': 'crispEdges' });
+      h.append(svgEl('path', { d: 'M1 2h3v1h1V2h2v1h1V2h3v3h-1v1h-1v1h-1v1h-1v1h-1v1H5V9H4V8H3V7H2V6H1z', fill: '#C8452D' }));
+      card.append(h);
+    }
+    grid.append(card);
+  });
+  body.append(grid);
+  const cmp = el('div', 'cmp'); cmp.append(el('span', 'cmp-t', 'Comparar lado a lado'));
+  const bars = el('div', 'cmp-b'); [['Precio', 64, 82], ['Metros', 78, 56], ['Cerca', 50, 70]].forEach((r, i) => {
+    const row = el('div', 'cmp-r'); row.append(el('em', null, r[0]));
+    const a = el('i', 'ca'), b = el('i', 'cb'); a.style.width = r[1] + '%'; b.style.width = r[2] + '%'; a.style.animationDelay = b.style.animationDelay = (i * 0.2) + 's';
+    row.append(a, b); bars.append(row);
+  });
+  cmp.append(bars); body.append(cmp);
+  const row = el('ul', 'mchips'); ['Búsqueda guardada', 'Ficha clara', 'Favorito guardado'].forEach((t, i) => row.append(el('li', 'kp' + (i + 1), t))); body.append(row);
+  return m;
+}
 function mockTradePro() {
   const [m, body] = mockFrame('Mercados'); m.classList.add('mkt');
   const tabs = el('ul', 'tabs'); ['Acciones', 'Cripto', 'Futuros', 'Divisas'].forEach((t, i) => tabs.append(el('li', 'tab' + (i + 1), t))); body.append(tabs);
