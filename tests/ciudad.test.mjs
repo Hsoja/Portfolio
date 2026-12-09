@@ -30,6 +30,12 @@ test('ciudad: strict CSP with matching hashes', () => {
 test('ciudad: no dangerous APIs, no external resources, no storage', () => {
   assert.equal((html.match(/<script/g) || []).length, 1);
   assert.doesNotMatch(script, /innerHTML|outerHTML|eval\(|new Function|document\.write|fetch\(|XMLHttpRequest|localStorage|sessionStorage|document\.cookie/);
-  assert.doesNotMatch(html.replace(/xmlns="[^"]*"/g, ''), /(src|href)="https?:\/\//);
+  assert.doesNotMatch(html, /\ssrc="https?:/);
+  const links = [...html.matchAll(/<a [^>]*href="(https?:[^"]+)"[^>]*>/g)];
+  assert.ok(links.length >= 2);
+  for (const [tag, url] of links) {
+    assert.match(url, /^https:\/\/(github\.com\/Hsoja|www\.linkedin\.com\/in\/)/, 'link host not allow-listed: ' + url);
+    assert.match(tag, /rel="noopener noreferrer"/);
+  }
   assert.doesNotMatch(html, /\sstyle="/);
 });
