@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-V0qxjzS6jhVB5/fp5izk3OEqW7nfEzz/JQS70W/Ev10='; style-src 'sha256-kl6N9HJlHrZx9JskfKzhwC4JQU8/zmewrq7ESWcWE0o='; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/00kwFSUUJSKVV8GgYkCjB0NrNKR8fugaKA3fy8k4tY='; style-src 'sha256-79bPuEVA/R6xJA4H7kC2jXunMbpi5mIclOwCZS8Ao2A='; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hsoja · Portafolio</title>
@@ -99,7 +99,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .ask h3{margin:0 0 6px;font:400 26px var(--serif)}
 .ask li{margin:4px 0}
 @media (max-width:820px){.grid{grid-template-columns:1fr}.badge{margin-left:0}#stage.zoom{transform:scale(2)}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
 .exbar{max-width:1120px;margin:0 auto}
 #citybar{position:sticky;bottom:0;z-index:22;margin-top:auto}
 
@@ -217,7 +217,7 @@ body.day #tip{background:#fff;color:#2a1f17}
 @keyframes ht{0%,34%{transform:scale(0)}40%{transform:scale(1.4)}46%,90%{transform:scale(1)}100%{transform:scale(0)}}
 @keyframes cmpin{0%,50%{opacity:0;transform:translateY(8px)}60%,92%{opacity:1;transform:none}100%{opacity:0}}
 @keyframes cg{0%,58%{transform:scaleX(0)}72%,92%{transform:scaleX(1)}100%{transform:scaleX(0)}}
-@media (prefers-reduced-motion:reduce){.home,.ring,.heart,.cmp,.cmp-r i,.win{animation:none}.ring,.heart{opacity:1;transform:none}}
+
 @media (max-width:420px){.homes{gap:6px}.home{padding:6px}.hn{font-size:11px}}
 
 .city[data-c=sobre]{--acc:#A8782A;--soft:#F6EBCF}
@@ -237,7 +237,21 @@ body.day #tip{background:#fff;color:#2a1f17}
 .goals b{font:400 22px/1 var(--serif);color:var(--acc)}
 @media (max-width:820px){.acols{grid-template-columns:1fr}}
 .plaza{margin:0 auto 26px;max-width:560px;border-radius:22px;overflow:hidden;border:2px solid #E7D5A6;box-shadow:0 10px 30px rgba(74,48,24,.18);background:#0c1226}
-.plaza canvas{display:block;width:100%;height:auto;aspect-ratio:1536/1632}</style>
+.plaza canvas{display:block;width:100%;height:auto;aspect-ratio:1536/1632}
+
+@media (max-width:820px){
+#mapa{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x pan-y}
+#mapa::-webkit-scrollbar{display:none}
+#stage{width:max(100%,940px)}
+#hint{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:4;padding:7px 14px;border-radius:99px;background:rgba(20,22,48,.82);color:#f3ecdc;font:600 12px var(--sans);border:1px solid rgba(224,184,74,.55);white-space:nowrap;pointer-events:none;animation:hintp 2s ease-in-out infinite}
+#hint[hidden]{display:none}
+#jump,#jump:not(:focus-within){position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;height:auto;overflow:visible;clip:auto;z-index:4;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(rgba(2,0,12,0),rgba(2,0,12,.88) 35%)}
+#jump button{min-height:44px;font:700 13px var(--sans);border-radius:12px;border:1.5px solid rgba(224,184,74,.6);background:rgba(20,22,48,.85);color:#f3ecdc}
+body.day #jump button{background:rgba(255,255,255,.9);color:#2a1f17}
+#jump.off,body.in #jump,body.in #hint{display:none}
+.contact{padding-bottom:calc(48px + env(safe-area-inset-bottom))}
+}
+@keyframes hintp{0%,100%{opacity:.75}50%{opacity:1}}</style>
 </head>
 <body>
 <header class="tb">
@@ -251,6 +265,7 @@ body.day #tip{background:#fff;color:#2a1f17}
 <section id="mapa" aria-label="Mapa de la ciudad con mis cuatro proyectos">
 <div id="stage">
 <canvas id="scene" role="img" aria-label="Ciudad pixel art isométrica con cuatro alas alrededor de un patio con fuente. Cada ala es un proyecto: Quant-lab arriba, Gloz a la izquierda, TradePro a la derecha y Operativa.ia abajo. Haz clic en un ala para entrar."></canvas>
+<div id="hint" hidden>← Desliza para recorrer la ciudad →</div>
 <div id="jump" role="group" aria-label="Entrar a un proyecto"></div>
 <div id="tip" role="status" hidden></div>
 </div>
@@ -724,7 +739,7 @@ function plazaScene(cvs) {
   }
   function draw(now) {
     if (!cvs.isConnected) return;
-    const t = (reduce() ? 0 : (now - t0) / 1000); size();
+    const t = (now - t0) / 1000; size();
     const k = cvs.width / IWp; g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, IWp, IHp);
     if (ok) g.drawImage(img, 0, 0, IWp, IHp);
     /* estrellas */
@@ -799,8 +814,14 @@ document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && current)
 function sync() { pp.textContent = paused ? 'Play' : 'Pausa'; pp.setAttribute('aria-pressed', String(paused)); }
 pp.addEventListener('click', () => { paused = !paused; sync(); });
 dn.addEventListener('click', () => { const d = document.body.classList.toggle('day'); mixTo = d ? 1 : 0; dn.textContent = d ? 'Noche' : 'Día'; dn.setAttribute('aria-label', d ? 'Cambiar a noche' : 'Cambiar a día'); dn.setAttribute('aria-pressed', String(d)); if (paused) { /* con la animación en pausa también se actualiza el cielo */ mix = mixTo; } });
-if (reduce()) paused = true;
 sync();
+/* móvil: el mapa se recorre con el dedo; la barra de ciudades queda a mano */
+const mapa = $('mapa'), hint = $('hint'), mq = window.matchMedia ? window.matchMedia('(max-width:820px)') : { matches: false };
+let centered = false;
+function centerMap() { if (mq.matches && !centered && mapa.scrollWidth > mapa.clientWidth + 4) { mapa.scrollLeft = (mapa.scrollWidth - mapa.clientWidth) / 2; centered = true; } }
+centerMap(); window.addEventListener('load', centerMap); window.addEventListener('resize', () => { centered = false; centerMap(); });
+if (hint) { hint.hidden = !mq.matches; mapa.addEventListener('scroll', () => { if (Math.abs(mapa.scrollLeft - (mapa.scrollWidth - mapa.clientWidth) / 2) > 30) hint.hidden = true; }, { passive: true }); setTimeout(() => { hint.hidden = true; }, 7000); }
+window.addEventListener('scroll', () => { jump.classList.toggle('off', window.scrollY > window.innerHeight * 0.55); }, { passive: true });
 /* vista de ejemplo (Fase 1): Quant-lab ya dentro, dentro de la página */
 
 
