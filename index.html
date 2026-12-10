@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DlhAdaXO8OX94dN1toc2IIcAEtZHdgc8ggHC4iz9mtw='; style-src 'sha256-Yz+g4om6EDNAtKXToPkluwzVN9/YrfjjUKqVwwGMR0U='; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vDtICIArgLTNZrUVu0gHpEm9TYC8pXLyvN8FbDD84l0='; style-src 'sha256-Yz+g4om6EDNAtKXToPkluwzVN9/YrfjjUKqVwwGMR0U='; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hsoja · Portafolio</title>
@@ -954,6 +954,15 @@ function clouds(t) {
     const u = Math.round((5 + hs(i, 61) * 5) * Math.max(0.8, Math.min(1.4, WW / 1100))), sp = 5 + hs(i, 62) * 7;
     const x = ((t * sp + hs(i, 63) * (WW + 400)) % (WW + 400)) - 200, y = Math.round(Math.max(24, OFFY * (0.08 + (i % 5) * 0.15 + hs(i, 64) * 0.06)) - (OFFY < 90 ? 0 : 0));
     ctx.globalAlpha = al; const c1 = mixc([120, 135, 180], [255, 255, 255], day), c2 = mixc([95, 110, 160], [214, 228, 246], day);
+    for (let r = 0; r < CLP.length; r++) for (let q = 0; q < 14; q++) { const ch = CLP[r][q]; if (ch === '.') continue; ctx.fillStyle = ch === 'x' ? c2 : c1; ctx.fillRect(Math.round(x + q * u), y + r * u, u, u); }
+  }
+  /* nubes bajas: pasan por debajo y a los lados de la isla (de noche también) */
+  for (let i = 0; i < 13; i++) {
+    const al = lerp(0.5, 0.9, day) * (i % 3 === 2 ? 0.75 : 1);
+    const u = Math.round((6 + hs(i, 71) * 6) * Math.max(0.8, Math.min(1.4, WW / 1100))), sp = 4 + hs(i, 72) * 6;
+    const span = WW + 500, x = ((t * sp + hs(i, 73) * span) % span) - 250;
+    const y = Math.round(OFFY + (IH * K) * (0.7 + (i % 5) * 0.1 + hs(i, 74) * 0.05));
+    ctx.globalAlpha = al; const c1 = mixc([92, 108, 168], [255, 255, 255], day), c2 = mixc([66, 82, 140], [206, 222, 244], day);
     for (let r = 0; r < CLP.length; r++) for (let q = 0; q < 14; q++) { const ch = CLP[r][q]; if (ch === '.') continue; ctx.fillStyle = ch === 'x' ? c2 : c1; ctx.fillRect(Math.round(x + q * u), y + r * u, u, u); }
   }
   ctx.globalAlpha = 1;
