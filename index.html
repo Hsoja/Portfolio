@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ag+A9hzZnAhD1uT+ZtxIu3i+8dz80hlDXWjlHeHtgzo='; style-src 'sha256-Yz+g4om6EDNAtKXToPkluwzVN9/YrfjjUKqVwwGMR0U='; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XK0TaNysqaYlfOLt6qGPuIPRE1fxEnlPzvEnTEyLg9g='; style-src 'sha256-Yz+g4om6EDNAtKXToPkluwzVN9/YrfjjUKqVwwGMR0U='; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hsoja · Portafolio</title>
@@ -365,6 +365,13 @@ function buildKey() {
   for (let yy = 0; yy < 76; yy++) for (let xx = 1180; xx < 1580; xx++) { const i = yy * IW + xx, q4 = i * 4; if (solid[i] && p[q4 + 2] >= p[q4] + 4 && p[q4] + p[q4 + 1] + p[q4 + 2] < 420) { solid[i] = 0; seen[i] = 1; } }
   const R2 = 2, t2 = new Uint8Array(N), s2 = new Uint8Array(N);
   for (let yy = 1060; yy < IH; yy++) for (let xx = 1080; xx < 1340; xx++) { const i = yy * IW + xx, q4 = i * 4; if (solid[i] && p[q4 + 2] >= p[q4 + 1] && p[q4] + p[q4 + 1] + p[q4 + 2] < 260) { solid[i] = 0; seen[i] = 1; } }
+  /* punta del ala verde: apertura fuerte local para quitar las rayitas finas del borde del techo */
+  { const X0 = 1770, X1 = 1870, Y0 = 585, Y1 = 665, W2 = X1 - X0, H2 = Y1 - Y0, RR = 6, a = new Uint8Array(W2 * H2), b = new Uint8Array(W2 * H2), c2 = new Uint8Array(W2 * H2);
+    for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) a[y * W2 + x] = solid[(Y0 + y) * IW + X0 + x];
+    const at = (arr, x, y, d) => (x < 0 || y < 0 || x >= W2 || y >= H2) ? d : arr[y * W2 + x];
+    for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) { let v = 1; for (let j = -RR; j <= RR && v; j++) for (let i = -RR; i <= RR; i++) if (!at(a, x + i, y + j, x < RR ? 1 : 0)) { v = 0; break; } b[y * W2 + x] = v; }
+    for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) { let v = 0; for (let j = -RR; j <= RR && !v; j++) for (let i = -RR; i <= RR; i++) if (at(b, x + i, y + j, 0)) { v = 1; break; } c2[y * W2 + x] = v; }
+    for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) if (a[y * W2 + x] && !c2[y * W2 + x]) { solid[(Y0 + y) * IW + X0 + x] = 0; seen[(Y0 + y) * IW + X0 + x] = 1; } }
   { const cm = new Uint8Array(N), qq = new Int32Array(N);
     for (let s0 = 0; s0 < N; s0++) { if (!solid[s0] || cm[s0]) continue; let h = 0, tl = 0; qq[tl++] = s0; cm[s0] = 1;
       while (h < tl) { const i = qq[h++], xx = i % IW; const nb = [xx > 0 ? i - 1 : -1, xx < IW - 1 ? i + 1 : -1, i >= IW ? i - IW : -1, i < N - IW ? i + IW : -1]; for (const j of nb) if (j >= 0 && solid[j] && !cm[j]) { cm[j] = 1; qq[tl++] = j; } }
