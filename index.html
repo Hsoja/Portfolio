@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vDtICIArgLTNZrUVu0gHpEm9TYC8pXLyvN8FbDD84l0='; style-src 'sha256-Yz+g4om6EDNAtKXToPkluwzVN9/YrfjjUKqVwwGMR0U='; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HB9lLrfXwqjsyWUzfPHna5DHG7E+iq2p1g0SKOprBc8='; style-src 'sha256-Yz+g4om6EDNAtKXToPkluwzVN9/YrfjjUKqVwwGMR0U='; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hsoja · Portafolio</title>
@@ -956,15 +956,35 @@ function clouds(t) {
     ctx.globalAlpha = al; const c1 = mixc([120, 135, 180], [255, 255, 255], day), c2 = mixc([95, 110, 160], [214, 228, 246], day);
     for (let r = 0; r < CLP.length; r++) for (let q = 0; q < 14; q++) { const ch = CLP[r][q]; if (ch === '.') continue; ctx.fillStyle = ch === 'x' ? c2 : c1; ctx.fillRect(Math.round(x + q * u), y + r * u, u, u); }
   }
-  /* nubes bajas: pasan por debajo y a los lados de la isla (de noche también) */
-  for (let i = 0; i < 13; i++) {
-    const al = lerp(0.5, 0.9, day) * (i % 3 === 2 ? 0.75 : 1);
-    const u = Math.round((6 + hs(i, 71) * 6) * Math.max(0.8, Math.min(1.4, WW / 1100))), sp = 4 + hs(i, 72) * 6;
-    const span = WW + 500, x = ((t * sp + hs(i, 73) * span) % span) - 250;
-    const y = Math.round(OFFY + (IH * K) * (0.7 + (i % 5) * 0.1 + hs(i, 74) * 0.05));
-    ctx.globalAlpha = al; const c1 = mixc([92, 108, 168], [255, 255, 255], day), c2 = mixc([66, 82, 140], [206, 222, 244], day);
-    for (let r = 0; r < CLP.length; r++) for (let q = 0; q < 14; q++) { const ch = CLP[r][q]; if (ch === '.') continue; ctx.fillStyle = ch === 'x' ? c2 : c1; ctx.fillRect(Math.round(x + q * u), y + r * u, u, u); }
+  ctx.globalAlpha = 1;
+}
+
+/* nubes suaves delante de la isla (como la imagen de referencia): se prerenderizan una vez */
+const SCL = [];
+function softCloudSprite(seed, night) {
+  const w = 520, h = 230, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  const n = 7 + Math.floor(hs(seed, 81) * 3);
+  for (let pass = 0; pass < 2; pass++) for (let i = 0; i < n; i++) {
+    const px = 90 + (w - 180) * (i / (n - 1)) + (hs(seed + i, 82) - 0.5) * 30, r = 48 + hs(seed + i, 83) * 42 - Math.abs(i - (n - 1) / 2) * 4;
+    const py = h * 0.58 - Math.sin((i / (n - 1)) * Math.PI) * 38 * (0.6 + hs(seed + i, 84) * 0.6) + (pass ? 10 : 0);
+    const gr = g.createRadialGradient(px, py - r * 0.25, r * 0.1, px, py, r);
+    if (night) { gr.addColorStop(0, pass ? 'rgba(120,136,196,0.95)' : 'rgba(150,166,222,0.95)'); gr.addColorStop(0.7, pass ? 'rgba(78,92,150,0.9)' : 'rgba(104,120,180,0.9)'); gr.addColorStop(1, 'rgba(70,84,140,0)'); }
+    else { gr.addColorStop(0, pass ? 'rgba(206,222,244,0.98)' : 'rgba(255,255,255,0.98)'); gr.addColorStop(0.7, pass ? 'rgba(190,208,236,0.95)' : 'rgba(246,250,255,0.95)'); gr.addColorStop(1, 'rgba(235,244,255,0)'); }
+    g.fillStyle = gr; g.beginPath(); g.arc(px, py, r, 0, 6.283); g.fill();
   }
+  return c;
+}
+function softClouds(t) {
+  if (window.__off && window.__off.nosky) return;
+  if (!SCL.length) for (let i = 0; i < 6; i++) SCL.push([softCloudSprite(i * 11 + 3, false), softCloudSprite(i * 11 + 3, true)]);
+  const lay = [[0.0, 0.9, 0.85, 5], [0.17, 0.97, 0.8, 7], [0.36, 0.93, 1.0, 4], [0.55, 0.99, 0.85, 6], [0.74, 0.92, 0.9, 5], [0.9, 0.86, 0.8, 6], [0.1, 0.7, 0.55, 8], [0.84, 0.66, 0.55, 6]];
+  const span = WW + 500;
+  lay.forEach((L, i) => {
+    const spr = SCL[i % SCL.length], sc = L[2] * Math.max(0.7, Math.min(1.6, WW / 1100)) * 0.75;
+    const x = ((L[0] * span + t * L[3]) % span) - 250, y = WH * L[1] - 110 * sc + Math.sin(t * 0.3 + i) * 4;
+    ctx.globalAlpha = (1 - mix) * 0.6; ctx.drawImage(spr[1], x, y, 520 * sc, 230 * sc);
+    ctx.globalAlpha = mix * (0.95); ctx.drawImage(spr[0], x, y, 520 * sc, 230 * sc);
+  });
   ctx.globalAlpha = 1;
 }
 /* ---------- Dibujo ---------- */
@@ -1133,6 +1153,7 @@ function render() {
   ctx.restore();
   if (hover) outline(hover);
   ctx.restore();
+  softClouds(t);
   birds(t);
 }
 let last = performance.now();
