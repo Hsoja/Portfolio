@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HB9lLrfXwqjsyWUzfPHna5DHG7E+iq2p1g0SKOprBc8='; style-src 'sha256-Yz+g4om6EDNAtKXToPkluwzVN9/YrfjjUKqVwwGMR0U='; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YbEVDYJAxbIMiglk3FDAVVSQYAIc5eGPtwWR7Woas3E='; style-src 'sha256-Yz+g4om6EDNAtKXToPkluwzVN9/YrfjjUKqVwwGMR0U='; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hsoja · Portafolio</title>
@@ -946,18 +946,7 @@ function mist(t) {
   ctx.globalAlpha = 1;
 }
 const CLP = ['....XXXX......', '..XXXXXXXXX...', '.XXXXXXXXXXXX.', 'XXXXXXXXXXXXXX', '.xxxxxxxxxxxx.'];
-function clouds(t) {
-  if (window.__off && window.__off.nosky) return;
-  const day = mix, base = Math.max(0.12, 0.2 - day * 0.1);
-  for (let i = 0; i < 10; i++) {
-    const al = lerp(0.12, 0.95, day) * (i % 3 === 2 ? Math.max(0.2, day) : 1);
-    const u = Math.round((5 + hs(i, 61) * 5) * Math.max(0.8, Math.min(1.4, WW / 1100))), sp = 5 + hs(i, 62) * 7;
-    const x = ((t * sp + hs(i, 63) * (WW + 400)) % (WW + 400)) - 200, y = Math.round(Math.max(24, OFFY * (0.08 + (i % 5) * 0.15 + hs(i, 64) * 0.06)) - (OFFY < 90 ? 0 : 0));
-    ctx.globalAlpha = al; const c1 = mixc([120, 135, 180], [255, 255, 255], day), c2 = mixc([95, 110, 160], [214, 228, 246], day);
-    for (let r = 0; r < CLP.length; r++) for (let q = 0; q < 14; q++) { const ch = CLP[r][q]; if (ch === '.') continue; ctx.fillStyle = ch === 'x' ? c2 : c1; ctx.fillRect(Math.round(x + q * u), y + r * u, u, u); }
-  }
-  ctx.globalAlpha = 1;
-}
+function clouds(t) { softClouds(t, true); }
 
 /* nubes suaves delante de la isla (como la imagen de referencia): se prerenderizan una vez */
 const SCL = [];
@@ -974,16 +963,19 @@ function softCloudSprite(seed, night) {
   }
   return c;
 }
-function softClouds(t) {
+function softClouds(t, back) {
   if (window.__off && window.__off.nosky) return;
   if (!SCL.length) for (let i = 0; i < 6; i++) SCL.push([softCloudSprite(i * 11 + 3, false), softCloudSprite(i * 11 + 3, true)]);
-  const lay = [[0.0, 0.9, 0.85, 5], [0.17, 0.97, 0.8, 7], [0.36, 0.93, 1.0, 4], [0.55, 0.99, 0.85, 6], [0.74, 0.92, 0.9, 5], [0.9, 0.86, 0.8, 6], [0.1, 0.7, 0.55, 8], [0.84, 0.66, 0.55, 6]];
-  const span = WW + 500;
+  /* [x (0-1 del ancho), y (en coords del mapa), escala, velocidad, atrás?] */
+  const lay = back
+    ? [[0.08, 160, 0.55, 3], [0.42, 60, 0.5, 4], [0.74, 230, 0.6, 3], [0.95, 120, 0.5, 4]]
+    : [[0.02, 1180, 1.0, 5], [0.2, 1290, 0.9, 7], [0.4, 1250, 1.1, 4], [0.6, 1310, 0.95, 6], [0.8, 1210, 1.0, 5], [0.97, 1120, 0.9, 6], [0.1, 880, 0.7, 8], [0.9, 840, 0.7, 6]];
+  const span = WW + 700;
   lay.forEach((L, i) => {
-    const spr = SCL[i % SCL.length], sc = L[2] * Math.max(0.7, Math.min(1.6, WW / 1100)) * 0.75;
-    const x = ((L[0] * span + t * L[3]) % span) - 250, y = WH * L[1] - 110 * sc + Math.sin(t * 0.3 + i) * 4;
-    ctx.globalAlpha = (1 - mix) * 0.6; ctx.drawImage(spr[1], x, y, 520 * sc, 230 * sc);
-    ctx.globalAlpha = mix * (0.95); ctx.drawImage(spr[0], x, y, 520 * sc, 230 * sc);
+    const spr = SCL[(i + (back ? 3 : 0)) % SCL.length], sc = L[2] * K * 1.25;
+    const x = ((L[0] * span + t * L[3]) % span) - 350, y = OFFY + K * L[1] - 110 * sc + Math.sin(t * 0.3 + i) * 4;
+    ctx.globalAlpha = (1 - mix) * (back ? 0.4 : 0.6); ctx.drawImage(spr[1], x, y, 520 * sc, 230 * sc);
+    ctx.globalAlpha = mix * (back ? 0.85 : 0.95); ctx.drawImage(spr[0], x, y, 520 * sc, 230 * sc);
   });
   ctx.globalAlpha = 1;
 }
