@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XK0TaNysqaYlfOLt6qGPuIPRE1fxEnlPzvEnTEyLg9g='; style-src 'sha256-Yz+g4om6EDNAtKXToPkluwzVN9/YrfjjUKqVwwGMR0U='; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zgcOg5OBg0Pb/Ts9ut0GEV7Cz2p6VSFekh2YM0EPW+A='; style-src 'sha256-Yz+g4om6EDNAtKXToPkluwzVN9/YrfjjUKqVwwGMR0U='; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hsoja · Portafolio</title>
@@ -377,6 +377,10 @@ function buildKey() {
       while (h < tl) { const i = qq[h++], xx = i % IW; const nb = [xx > 0 ? i - 1 : -1, xx < IW - 1 ? i + 1 : -1, i >= IW ? i - IW : -1, i < N - IW ? i + IW : -1]; for (const j of nb) if (j >= 0 && solid[j] && !cm[j]) { cm[j] = 1; qq[tl++] = j; } }
       if (tl < 60000) for (let k = 0; k < tl; k++) { solid[qq[k]] = 0; seen[qq[k]] = 1; } } }
   for (let i = 0; i < N; i++) if (seen[i]) p[i * 4 + 3] = 0;
+  /* suaviza el borde del recorte (3x3) para quitar los escalones */
+  { const al = new Uint8Array(N); for (let i = 0; i < N; i++) al[i] = seen[i] ? 0 : 1;
+    const hz = new Uint8Array(N); for (let y = 0; y < IH; y++) for (let x = 0; x < IW; x++) { const i = y * IW + x; hz[i] = al[i] + (x > 0 ? al[i - 1] : al[i]) + (x < IW - 1 ? al[i + 1] : al[i]); }
+    for (let y = 0; y < IH; y++) for (let x = 0; x < IW; x++) { const i = y * IW + x; if (!seen[i]) { const v = hz[i] + (y > 0 ? hz[i - IW] : hz[i]) + (y < IH - 1 ? hz[i + IW] : hz[i]); if (v < 9) p[i * 4 + 3] = Math.round(255 * Math.max(0.5, v / 9)); } } }
   x.putImageData(d, 0, 0); bgKey = c;
 }
 bg.onload = () => { try { buildKey(); } catch (e) { bgKey = null; } bgReady = true; };
