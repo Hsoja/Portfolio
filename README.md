@@ -4,7 +4,7 @@
 
 Spanish-language site for Katherine González (Hsoja), a Software Engineering student looking for an internship. It tells the story in one scroll: hero, four featured projects written as mini case studies (problem → what I built → how I made it secure → results), about, learning, stack, goals and contact. No frameworks, no build step, no third-party scripts and no network requests at runtime.
 
-🔗 **Live site:** https://hsoja.github.io/Portfolio/
+🔗 **Live site:** https://hsoja-portfolio.pages.dev/ (also mirrored on GitHub Pages: https://hsoja.github.io/Portfolio/)
 
 ![Portfolio hero: "Hola, soy Katherine" and "Software seguro, diseñado con intención." next to the pixel-art chef avatar](docs/hero.jpg)
 
