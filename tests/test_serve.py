@@ -15,11 +15,7 @@ import serve  # noqa: E402
 
 # Lista de rutas esperadas: una ruta pública nueva que no esté aquí hace fallar la prueba.
 EXPECTED_ROUTES = {
-    "/", "/index.html", "/clasico.html", "/styles.css", "/main.js",
-    "/fonts/instrument-serif-latin-400-normal.woff2",
-    "/fonts/instrument-serif-latin-400-italic.woff2",
-    "/fonts/manrope-latin-wght-normal.woff2",
-    "/fonts/jetbrains-mono-latin-400-normal.woff2",
+    "/", "/index.html",
 }
 
 
