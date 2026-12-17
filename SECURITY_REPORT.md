@@ -5,6 +5,21 @@
 **Scope:** `index.html`, `styles.css`, `main.js`, `fonts/`, `_headers`, `serve.py` (local server), tests, scripts and CI workflows.
 **Verdict:** 🟡 **Approved with risks** (one low, accepted residual risk; see below).
 
+## Update 2026-12-16 (later): Cloudflare Pages deployment
+
+The same build is also deployed on Cloudflare Pages (free plan, project `hsoja-portfolio`, built from `main` with `npm run build`, output `_site`). GitHub Pages remains the published address until the owner switches the links.
+
+| Check | Result |
+| --- | --- |
+| Live response headers | ✅ CSP (generated from the page meta, with `frame-ancestors 'none'`), HSTS, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, Referrer-Policy, Permissions-Policy, COOP |
+| Page inside a foreign iframe | ✅ Blocked by the headers |
+| Real Chromium on the live URL | ✅ Renders, 0 console errors, 0 external requests |
+| Unknown paths (`/.env`, `/.git/config`, `/clasico.html`) | ✅ 404 (a first deploy returned the home page with 200 for any path because there was no `404.html`; fixed in PR #42, no data was exposed) |
+| OWASP ZAP 2.17 against the live Cloudflare URL (spider + active scan) | ✅ 0 High, 0 Medium, 0 Low; 2 informational (CSP in header and meta; cache-control) |
+| ZAP first run flagged `Access-Control-Allow-Origin: *` (Cross-Domain Misconfiguration, Medium) | ✅ Removed via `_headers`; gone in the re-scan |
+
+Checklist point 14 on the Cloudflare deployment: **SÍ**. On GitHub Pages it stays **NO** (R-05). Residual: a stray Cloudflare Worker named `portfolio` (created during dashboard setup) reports a failing "Workers Builds" check on PRs; it does not affect the site. Owner to decide whether to delete it.
+
 ## Update 2026-12-16: three-city home page (PR #38) + anti-framing fix
 
 Diff: `index.html` only (PR #38), plus the guard restored in this PR. **Mode:** A (static front end). **Verdict:** 🟡 **Approved with risks** (one medium item that GitHub Pages cannot fix, see 14 and R-05).
