@@ -24,7 +24,9 @@ Diff: `index.html` only (PR #38), plus the guard restored in this PR. **Mode:** 
 | Anti-framing (page inside a foreign iframe) | ✅ Hidden when framed, visible at top level (after the fix) |
 | Live site: `/.env`, `/.env.backup`, `/db.sql`, `/.git/config`, `/.git/HEAD`, `/secrets/x`, `/server.key`, `/serve.py`, `/package.json`, tests, this report, `node_modules` | ✅ All 404 |
 | `http://` redirects to HTTPS; HSTS sent by GitHub Pages | ✅ Pass |
-| OWASP ZAP (DAST), physical iPhone, screen reader | ⚠️ Not verified |
+| OWASP ZAP 2.17 (spider + active scan) on a local copy served like GitHub Pages (no custom headers) | ✅ 0 High, 0 injection/XSS findings; 2 Medium (CSP and anti-clickjacking *headers* missing) and 2 Low (`Server` version, `nosniff`) — all header-related, i.e. point 14 and R-05. The `Server` leak is the test server's, not GitHub's |
+| Same scan on a copy served with the generated `_headers` (what Cloudflare Pages or Netlify would send) | ✅ Only 1 informational alert (CSP in header and meta); page renders, 0 console errors |
+| Live-site ZAP scan, physical iPhone, screen reader | ⚠️ Not verified (sandbox cannot reach the live site) |
 | Semgrep `p/javascript` + `p/secrets` on the extracted inline script (91 KB) | ✅ 0 findings (104 rules) |
 
 ### Backdoor review of the diff
@@ -56,7 +58,7 @@ Format: control, expected result, Tested, evidence.
 - [x] 06 - Validation: no user inputs or forms; read-only page | **SÍ** | `tests/security.test.mjs` (no forms or inputs); 0 inputs in the page
 - [x] 07 - XSS: all text through `textContent`; no `innerHTML`; links https only | **SÍ** | grep 0 matches; `safeLink` reviewed; real-browser run
 - [x] 11 - Environment variables: none used; no `.env` tracked | **SÍ** | `git ls-files` shows no `.env`/keys; static page
-- [ ] 14 - Headers: CSP, HSTS, `X-Frame-Options: DENY`, `nosniff` | **NO** | CSP (meta), referrer policy (meta) and HSTS present; `X-Frame-Options` and `nosniff` cannot be sent on GitHub Pages. Real fix: host on Cloudflare Pages or Netlify, which read the prepared `_headers` file (needs the owner's account). Medium, mitigated by the anti-framing guard (R-05)
+- [ ] 14 - Headers: CSP, HSTS, `X-Frame-Options: DENY`, `nosniff` | **NO** | CSP (meta), referrer policy (meta) and HSTS present; `X-Frame-Options` and `nosniff` cannot be sent on GitHub Pages. Real fix: host on Cloudflare Pages or Netlify, which read `_headers`. `scripts/build.sh` now generates the header CSP from the page's own meta CSP (the old static `_headers` CSP would have blocked the page's hashed inline script). Needs the owner's account and a URL change. Medium, mitigated by the anti-framing guard (R-05)
 - [x] 21 - Vulnerable dependencies: zero dependencies | **SÍ** | `package.json` has none; no lockfile
 - [x] 22 - Unused packages: none | **SÍ** | same
 - [x] 23 - Exposed files: `/.env`, `.env.backup`, `db.sql`, `/.git/config` give 404 | **SÍ** | 12 live paths all 404; `scripts/scan_exposed_files.sh` OK
