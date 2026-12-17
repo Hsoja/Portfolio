@@ -5,6 +5,69 @@
 **Scope:** `index.html`, `styles.css`, `main.js`, `fonts/`, `_headers`, `serve.py` (local server), tests, scripts and CI workflows.
 **Verdict:** 🟡 **Approved with risks** (one low, accepted residual risk; see below).
 
+## Update 2026-12-16: three-city home page (PR #38) + anti-framing fix
+
+Diff: `index.html` only (PR #38), plus the guard restored in this PR. **Mode:** A (static front end). **Verdict:** 🟡 **Approved with risks** (one medium item that GitHub Pages cannot fix, see 14 and R-05).
+
+### Tools
+
+| Check | Result |
+| --- | --- |
+| `npm run verify` (node tests 21, build, exposed-files scan) | ✅ Pass |
+| `pytest` (52) | ✅ Pass |
+| gitleaks `dir` (working tree) and `git --log-opts=--all` (full history, ~20 MB) | ✅ No leaks |
+| CI on PR #38: semgrep, secrets, server, test | ✅ All success |
+| Bandit, `pip-audit`, `npm audit` | ➖ Not applicable (no Python or JS changes, zero dependencies) |
+| CSP: every inline `<script>` and `<style>` hash matches the meta tag; no `unsafe-inline`; no inline handlers or `style=""` | ✅ Pass |
+| Real Chromium, CSP enforced, 3 themes, detail pages | ✅ 0 CSP violations, 0 page errors, 0 external requests, no storage or cookies |
+| Anti-framing (page inside a foreign iframe) | ✅ Hidden when framed, visible at top level (after the fix) |
+| Live site: `/.env`, `/.env.backup`, `/db.sql`, `/.git/config`, `/.git/HEAD`, `/secrets/x`, `/server.key`, `/serve.py`, `/package.json`, tests, this report, `node_modules` | ✅ All 404 |
+| `http://` redirects to HTTPS; HSTS sent by GitHub Pages | ✅ Pass |
+| OWASP ZAP (DAST), physical iPhone, screen reader | ⚠️ Not verified |
+| Semgrep and Bandit run locally | ⚠️ Not run (needs network); semgrep ran in CI |
+
+### Backdoor review of the diff
+
+- [x] Only `index.html` changed; no new files, dependencies, workflows or headers.
+- [x] No `fetch`, XHR, WebSocket, beacon, worker, `import()`, `eval`, `new Function`, `innerHTML` or `document.write`.
+- [x] The only absolute URLs are the SVG namespace, `github.com/Hsoja*`, `hsoja.github.io/*` and LinkedIn. Links go through `safeLink` (https only) with `rel="noopener noreferrer"`.
+- [x] No credentials, tokens or hidden modes (the 2 hits of a loose "token/secret" search are inside base64 image data).
+- [x] No private repository names (the only matches are random base64 fragments).
+- [x] Images and fonts are `data:` URIs; `img-src data:`, `connect-src 'none'`.
+
+### Findings
+
+| ID | Severity | File | Finding | Fix | Status |
+| --- | --- | --- | --- | --- | --- |
+| F-05 | Medium | `index.html` | The new home page lost the anti-framing guard of the previous version (clickjacking exposure). Found during this audit. | Guard restored: the page hides itself when `window.top !== window.self`; tested framed and unframed. | Fixed in this PR |
+
+### Residual risks
+
+- **R-05 (Low, accepted):** GitHub Pages cannot send `X-Frame-Options`, `frame-ancestors` or `nosniff`. Mitigated by the guard and the CSP meta; full headers live in `_headers` for hosts that read it.
+- **R-06 (Info):** `/clasico.html` is the previous editorial site, still published, not linked from the home page. It has its own CSP and tests. Keep or remove is the owner's decision.
+
+### 27-point checklist (MODO A: points marked `B` are N/A)
+
+Format: control, expected result, Tested, evidence.
+
+- [x] 02 - Keys out of the browser: no `sk_`/token/key in the page, `_site` or repo | **SÍ** | regex search of `index.html` plus gitleaks `dir`
+- [x] 04 - HTTPS: nothing over `http://` | **SÍ** | the only `http://` string is the SVG namespace; live `http://` returns 301
+- [x] 06 - Validation: no user inputs or forms; read-only page | **SÍ** | `tests/security.test.mjs` (no forms or inputs); 0 inputs in the page
+- [x] 07 - XSS: all text through `textContent`; no `innerHTML`; links https only | **SÍ** | grep 0 matches; `safeLink` reviewed; real-browser run
+- [x] 11 - Environment variables: none used; no `.env` tracked | **SÍ** | `git ls-files` shows no `.env`/keys; static page
+- [ ] 14 - Headers: CSP, HSTS, `X-Frame-Options: DENY`, `nosniff` | **NO** | CSP (meta) and HSTS present; `X-Frame-Options` and `nosniff` cannot be sent on GitHub Pages (medium, mitigated by anti-framing guard, R-05)
+- [x] 21 - Vulnerable dependencies: zero dependencies | **SÍ** | `package.json` has none; no lockfile
+- [x] 22 - Unused packages: none | **SÍ** | same
+- [x] 23 - Exposed files: `/.env`, `.env.backup`, `db.sql`, `/.git/config` give 404 | **SÍ** | 12 live paths all 404; `scripts/scan_exposed_files.sh` OK
+- [x] 24 - Git history: gitleaks without findings | **SÍ** | `gitleaks git --log-opts=--all`: no leaks
+- [x] 25 - Compromised key: none known; nothing to revoke | **SÍ** | history clean; no key was ever published
+- [x] 26 - Full review including anti-backdoor diff | **SÍ** | see the diff review above; CI semgrep passed
+- [x] 27 - Tests and report | **SÍ** | this section
+
+N/A (MODO A): 01, 03, 05, 08, 09, 10, 12, 13, 15, 16, 17, 18, 19, 20.
+
+**Summary: Probado SÍ: 12 · NO: 1 · NO VERIFICADO: 0 · N/A: 14 (total 27).** The only NO is severity medium (not critical or high), so it does not block deployment.
+
 ## Update 2026-12-04: spotlight effect (Operativa.ia and Quant-lab)
 
 Diff: `main.js` and `styles.css` only. **Verdict:** 🟡 approved with the already accepted low risk.
