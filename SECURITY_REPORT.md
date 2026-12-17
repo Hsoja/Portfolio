@@ -17,14 +17,15 @@ Diff: `index.html` only (PR #38), plus the guard restored in this PR. **Mode:** 
 | `pytest` (52) | ✅ Pass |
 | gitleaks `dir` (working tree) and `git --log-opts=--all` (full history, ~20 MB) | ✅ No leaks |
 | CI on PR #38: semgrep, secrets, server, test | ✅ All success |
-| Bandit, `pip-audit`, `npm audit` | ➖ Not applicable (no Python or JS changes, zero dependencies) |
+| Bandit (`serve.py`, medium+) | ✅ No issues (re-run 2026-12-16) |
+| `pip-audit`, `npm audit` | ➖ Not applicable (zero dependencies) |
 | CSP: every inline `<script>` and `<style>` hash matches the meta tag; no `unsafe-inline`; no inline handlers or `style=""` | ✅ Pass |
 | Real Chromium, CSP enforced, 3 themes, detail pages | ✅ 0 CSP violations, 0 page errors, 0 external requests, no storage or cookies |
 | Anti-framing (page inside a foreign iframe) | ✅ Hidden when framed, visible at top level (after the fix) |
 | Live site: `/.env`, `/.env.backup`, `/db.sql`, `/.git/config`, `/.git/HEAD`, `/secrets/x`, `/server.key`, `/serve.py`, `/package.json`, tests, this report, `node_modules` | ✅ All 404 |
 | `http://` redirects to HTTPS; HSTS sent by GitHub Pages | ✅ Pass |
 | OWASP ZAP (DAST), physical iPhone, screen reader | ⚠️ Not verified |
-| Semgrep and Bandit run locally | ⚠️ Not run (needs network); semgrep ran in CI |
+| Semgrep `p/javascript` + `p/secrets` on the extracted inline script (91 KB) | ✅ 0 findings (104 rules) |
 
 ### Backdoor review of the diff
 
@@ -44,7 +45,7 @@ Diff: `index.html` only (PR #38), plus the guard restored in this PR. **Mode:** 
 ### Residual risks
 
 - **R-05 (Low, accepted):** GitHub Pages cannot send `X-Frame-Options`, `frame-ancestors` or `nosniff`. Mitigated by the guard and the CSP meta; full headers live in `_headers` for hosts that read it.
-- **R-06 (Info):** `/clasico.html` is the previous editorial site, still published, not linked from the home page. It has its own CSP and tests. Keep or remove is the owner's decision.
+- **R-06 (closed):** `/clasico.html` (previous editorial site) is no longer published: `build.sh` and the local server stop serving it, `styles.css`, `main.js` and `fonts/`. The files stay in the repo history and the tree.
 
 ### 27-point checklist (MODO A: points marked `B` are N/A)
 
@@ -55,7 +56,7 @@ Format: control, expected result, Tested, evidence.
 - [x] 06 - Validation: no user inputs or forms; read-only page | **SÍ** | `tests/security.test.mjs` (no forms or inputs); 0 inputs in the page
 - [x] 07 - XSS: all text through `textContent`; no `innerHTML`; links https only | **SÍ** | grep 0 matches; `safeLink` reviewed; real-browser run
 - [x] 11 - Environment variables: none used; no `.env` tracked | **SÍ** | `git ls-files` shows no `.env`/keys; static page
-- [ ] 14 - Headers: CSP, HSTS, `X-Frame-Options: DENY`, `nosniff` | **NO** | CSP (meta) and HSTS present; `X-Frame-Options` and `nosniff` cannot be sent on GitHub Pages (medium, mitigated by anti-framing guard, R-05)
+- [ ] 14 - Headers: CSP, HSTS, `X-Frame-Options: DENY`, `nosniff` | **NO** | CSP (meta), referrer policy (meta) and HSTS present; `X-Frame-Options` and `nosniff` cannot be sent on GitHub Pages. Real fix: host on Cloudflare Pages or Netlify, which read the prepared `_headers` file (needs the owner's account). Medium, mitigated by the anti-framing guard (R-05)
 - [x] 21 - Vulnerable dependencies: zero dependencies | **SÍ** | `package.json` has none; no lockfile
 - [x] 22 - Unused packages: none | **SÍ** | same
 - [x] 23 - Exposed files: `/.env`, `.env.backup`, `db.sql`, `/.git/config` give 404 | **SÍ** | 12 live paths all 404; `scripts/scan_exposed_files.sh` OK

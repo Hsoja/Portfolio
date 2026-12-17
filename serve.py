@@ -32,13 +32,6 @@ ROOT = Path(__file__).resolve().parent
 PUBLIC_FILES: dict[str, str] = {
     "/": "index.html",
     "/index.html": "index.html",
-    "/clasico.html": "clasico.html",
-    "/styles.css": "styles.css",
-    "/main.js": "main.js",
-    "/fonts/instrument-serif-latin-400-normal.woff2": "fonts/instrument-serif-latin-400-normal.woff2",
-    "/fonts/instrument-serif-latin-400-italic.woff2": "fonts/instrument-serif-latin-400-italic.woff2",
-    "/fonts/manrope-latin-wght-normal.woff2": "fonts/manrope-latin-wght-normal.woff2",
-    "/fonts/jetbrains-mono-latin-400-normal.woff2": "fonts/jetbrains-mono-latin-400-normal.woff2",
 }
 
 CONTENT_TYPES = {
