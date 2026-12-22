@@ -36,3 +36,7 @@ test('home: no dangerous APIs, no external resources, no storage', () => {
   }
   assert.doesNotMatch(html, /\sstyle="/);
 });
+
+test("reduced motion starts the city paused", () => {
+  assert.match(html, /if \(reduce\(\)\) \{ paused = true; sync\(\); \}/);
+});
