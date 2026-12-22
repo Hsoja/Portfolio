@@ -22,9 +22,11 @@
 | Diff review for backdoors | no `eval`, `innerHTML`, `fetch`, storage, cookies or external URLs added |
 | Chromium: three themes, About view, mobile 390 px, reduced motion | no console errors; reduced motion renders a still frame |
 
-**27-point checklist:** Tested YES: 12 · NO: 0 · NOT VERIFIED: 1 (14, live HTTP headers) · N/A (MODE A): 14.
+**27-point checklist:** Tested YES: 13 · NO: 0 · NOT VERIFIED: 0 · N/A (MODE A): 14.
 
-**Not verified:** live HTTP headers and the published pages after deploy; Safari, Firefox and physical phones; `pip-audit` for the local art scripts' tools (Blender, Pillow, OpenCV), which CI does not install.
+**After merge (PR #45, `e491f7b`):** GitHub Pages and Cloudflare Pages serve an `index.html` identical to the tested file (same SHA-256); `/.env` and `/.git/config` return 404 on both; Cloudflare sends CSP, HSTS, `X-Frame-Options: DENY`, `nosniff` and `Referrer-Policy`. GitHub Pages sends only HSTS (known limitation).
+
+**Not verified:** Safari, Firefox and physical phones; `pip-audit` for the local art scripts' tools (Blender, Pillow, OpenCV), which CI does not install.
 
 ## Update 2026-12-16 (later): Cloudflare Pages deployment
 
