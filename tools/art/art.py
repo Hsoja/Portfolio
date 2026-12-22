@@ -45,7 +45,7 @@ def clean(path,out,theme):
     im=cv2.imread(path)
     mask=np.zeros(im.shape[:2],np.uint8)
     for cx,cy,rx,ry in PLAZA: cv2.ellipse(mask,(int(round(cx)),int(round(cy))),(int(round(rx)),int(round(ry))),0,0,360,255,-1)
-    im=cv2.inpaint(im,mask,5,cv2.INPAINT_TELEA)
+    if theme==0: im=cv2.inpaint(im,mask,5,cv2.INPAINT_TELEA)   # those figures only exist in the sunset art
     im=patch(im)
     res=im.astype(np.float32)
     for seed,(name,poly) in enumerate(ROOMS.items()):
