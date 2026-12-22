@@ -5,6 +5,27 @@
 **Scope:** `index.html`, `styles.css`, `main.js`, `fonts/`, `_headers`, `serve.py` (local server), tests, scripts and CI workflows.
 **Verdict:** 🟡 **Approved with risks** (one low, accepted residual risk; see below).
 
+## Update 2026-12-22: new 3D characters, walkable paths and cleaned offices
+
+**Scope (MODE A, static site):** `index.html` (sprite atlas, background art, canvas code that places and animates the characters, removal of speech bubbles and unused image data, start paused when the visitor prefers reduced motion), one new test, and the art scripts in `tools/art/` (not published). No new network calls, inputs, storage, dependencies or routes. CSP hashes recomputed.
+
+| Check | Result |
+| --- | --- |
+| `npm test` | 22/22 pass |
+| `npm run build` | 8 files |
+| `scripts/scan_exposed_files.sh` | clean |
+| `pytest tests/test_serve.py` | 45 pass |
+| `bandit` (serve.py, tools, medium+) | clean; one `# nosec B604` false positive (a dict key named `shell`) |
+| `semgrep` (p/javascript, p/python; tools, tests, serve.py, inline script) | 0 findings |
+| `gitleaks` full history (133 commits) and staged diff | no leaks |
+| `npm audit` | not applicable: no dependencies, no lockfile |
+| Diff review for backdoors | no `eval`, `innerHTML`, `fetch`, storage, cookies or external URLs added |
+| Chromium: three themes, About view, mobile 390 px, reduced motion | no console errors; reduced motion renders a still frame |
+
+**27-point checklist:** Tested YES: 12 · NO: 0 · NOT VERIFIED: 1 (14, live HTTP headers) · N/A (MODE A): 14.
+
+**Not verified:** live HTTP headers and the published pages after deploy; Safari, Firefox and physical phones; `pip-audit` for the local art scripts' tools (Blender, Pillow, OpenCV), which CI does not install.
+
 ## Update 2026-12-16 (later): Cloudflare Pages deployment
 
 The same build is also deployed on Cloudflare Pages (free plan, project `hsoja-portfolio`, built from `main` with `npm run build`, output `_site`). GitHub Pages remains the published address until the owner switches the links.
