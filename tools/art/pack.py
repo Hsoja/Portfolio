@@ -1,21 +1,34 @@
-from PIL import Image, ImageFilter, ImageChops
-P=['ana','leo','mia','omar','sofi','teo','bibo','nova','canela','pixel']
-D=['ana','leo','mia','omar','sofi','teo']
-def outline(im):
-    a=im.getchannel('A'); fat=a.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(.6))
-    base=Image.new('RGBA',im.size,(34,20,16,0)); base.putalpha(fat.point(lambda v:int(v*.62)))
+"""Frames -> three sprite atlases (characters 1-8, characters 9-16, desks + plant)."""
+from PIL import Image, ImageFilter
+import os
+P = ['ana', 'leo', 'mia', 'omar', 'sofi', 'teo', 'lucia', 'diego', 'nina', 'hugo', 'vale', 'bruno', 'bibo', 'nova', 'canela', 'pixel']
+D = P[:12]
+CW, CH, COLS, PER = 132, 180, 16, 53
+
+def finish(p):
+    """crisper colours plus a thin dark rim so the figure reads on any floor."""
+    im = Image.open('hd/' + p + '.png').convert('RGBA'); a = im.getchannel('A')
+    rgb = im.convert('RGB').filter(ImageFilter.UnsharpMask(radius=1.3, percent=80, threshold=2))
+    im = rgb.convert('RGBA'); im.putalpha(a)
+    fat = a.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(.6))
+    base = Image.new('RGBA', im.size, (30, 18, 14, 0)); base.putalpha(fat.point(lambda v: int(v * .72)))
     base.alpha_composite(im); return base
-def load(p): return outline(Image.open('frames/'+p+'.png').convert('RGBA'))
-W,WH,DH=1440,128*30,136*3
-atlas=Image.new('RGBA',(W,WH+DH),(0,0,0,0))
-for n,name in enumerate(P):
-    k=0
-    for d in range(5):
-        for f in list(range(8))+['i']:
-            i=n*45+k; atlas.paste(load(f'{name}_{d}_{f}'),((i%15)*96,(i//15)*128)); k+=1
-for n,name in enumerate(D):
+
+def save(im, name):
+    im.save(name, 'WEBP', quality=82, method=6, alpha_quality=88); print(name, im.size, os.path.getsize(name))
+
+for i in range(2):
+    atlas = Image.new('RGBA', (COLS * CW, -(-8 * PER // COLS) * CH), (0, 0, 0, 0))
+    for n, name in enumerate(P[i * 8:i * 8 + 8]):
+        frames = [f'{name}_{d}_{f}' for d in range(5) for f in list(range(8)) + ['i']]
+        if n + i * 8 < 14:                      # dogs do not talk
+            frames += [f'{name}_{d}_t{k}' for d in (1, 2) for k in range(4)]
+        for k, f in enumerate(frames):
+            c = n * PER + k; atlas.paste(finish(f), ((c % COLS) * CW, (c // COLS) * CH))
+    save(atlas, f'atlas{i + 1}.webp')
+atlas = Image.new('RGBA', (8 * 216, 6 * 204 + 120), (0, 0, 0, 0))
+for n, name in enumerate(D):
     for f in range(4):
-        atlas.paste(load(f'desk_{name}_{f}'),((n%2)*576+f*144,WH+(n//2)*136))
-atlas.paste(load('plant'),(1152,WH))
-atlas.save('atlas.webp','WEBP',quality=88,method=6,alpha_quality=92)
-import os; print(os.path.getsize('atlas.webp'),atlas.size)
+        c = n * 4 + f; atlas.paste(finish(f'desk_{name}_{f}'), ((c % 8) * 216, (c // 8) * 204))
+atlas.paste(finish('plant'), (0, 6 * 204))
+save(atlas, 'atlas3.webp')

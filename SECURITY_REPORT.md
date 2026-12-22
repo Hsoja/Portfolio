@@ -5,6 +5,29 @@
 **Scope:** `index.html`, `styles.css`, `main.js`, `fonts/`, `_headers`, `serve.py` (local server), tests, scripts and CI workflows.
 **Verdict:** 🟡 **Approved with risks** (one low, accepted residual risk; see below).
 
+## Update 2026-12-22 (later): sharper characters, more of them, and conversations
+
+MODE A (static site). Threat model: no new data, input or network. The change adds decorative canvas drawing and fixed text in speech bubbles (`fillText`), and grows `index.html` from about 3.9 MB to 6.7 MB.
+
+Changes: characters re-rendered at 1.5x resolution in three atlases, 16 characters, 49 on screen, eight conversation groups that take turns, and the plaza path pulled in so it stays clear of the two front roofs. CSP script hash recomputed.
+
+| Check | Result |
+|---|---|
+| `npm test` | 22/22 |
+| `npm run build` | 8 files |
+| `scripts/scan_exposed_files.sh` | OK |
+| `pytest tests` | 45 passed |
+| `bandit` (medium+) on `tools`, `scripts` | no findings |
+| `semgrep` (JavaScript, Python) on the inline script and `tools` | 0 findings |
+| `gitleaks` (working tree; full history runs in CI) | no leaks |
+| `npm audit`, `pip-audit` | not applicable to the site (no dependencies); `pip-audit` for the art tools not verified |
+| Chromium: 3 themes, "Sobre mí", 390 px mobile, reduced motion | no console errors |
+| Diff review | no new network calls, storage, dependencies or forbidden APIs |
+
+27-point checklist: Tested YES: 13 · NO: 0 · NOT VERIFIED: 0 · N/A (MODE A): 14.
+
+Verdict: approved. Not verified: Safari, Firefox, physical phones, load time on a slow connection.
+
 ## Update 2026-12-22: new 3D characters, walkable paths and cleaned offices
 
 **Scope (MODE A, static site):** `index.html` (sprite atlas, background art, canvas code that places and animates the characters, removal of speech bubbles and unused image data, start paused when the visitor prefers reduced motion), one new test, and the art scripts in `tools/art/` (not published). No new network calls, inputs, storage, dependencies or routes. CSP hashes recomputed.

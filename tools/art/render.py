@@ -5,7 +5,8 @@ from mathutils import Vector, Matrix
 
 OUT = sys.argv[1]; ONLY = sys.argv[2:]
 ELEV = math.radians(24.5)
-PPU = 100.0                      # pixels per world unit (a person is about 1 unit tall)
+SS = 1.5                         # sharpness: source pixels per displayed design pixel
+PPU = 100.0 * SS                      # pixels per world unit (a person is about 1 unit tall)
 os.makedirs(OUT, exist_ok=True)
 
 def lin(c):
@@ -203,6 +204,21 @@ def pose_idle(J):
     for side, sx in (('L', -1), ('R', 1)):
         J['sh' + side].rotation_euler = (0, -sx * .05, 0)
 
+def pose_talk(J, k):
+    """standing and speaking: one hand gestures, the head nods (4 frames)."""
+    pose_idle(J)
+    lift = (.55, 1.0, .8, .35)[k]
+    J['shR'].rotation_euler = (-.55 * lift - .15, -.14, 0); J['elR'].rotation_euler = (-1.0 - .55 * lift, 0, 0)
+    J['shL'].rotation_euler = (-.12 * (1 - lift), .08, 0); J['elL'].rotation_euler = (-.25 - .35 * (1 - lift), 0, 0)
+    J['head'].rotation_euler = ((.09, -.03, .05, -.05)[k], (0, .04, 0, -.04)[k], 0)
+    J['torso'].rotation_euler = (.03 * lift, 0, -.05 * lift)
+
+def pose_talk_robot(J, k):
+    pose_robot(J, .25, 0)
+    lift = (.6, 1.0, .75, .4)[k]
+    J['shR'].rotation_euler = (-1.5 * lift, -.25 * lift, 0)
+    J['head'].rotation_euler = ((.1, -.04, .06, -.06)[k], (0, .08, 0, -.08)[k], 0)
+
 # ---------------------------------------------------------------- robots and dogs
 def robot(cfg):
     root = empty(); body = empty(root); J = {'root': root, 'body': body, 'cfg': cfg}
@@ -344,11 +360,19 @@ PEOPLE = {
     'omar': dict(skin='#8d5a3b', hair='curly', hairc='#1b120d', top='#3f9d78', pants='#2e3550', shoe='#eee5d8', badge=1),
     'sofi': dict(skin='#e5a97f', hair='pony',  hairc='#161012', top='#8d6bd1', pants='#e8ddc8', shoe='#6b4a9e'),
     'teo':  dict(skin='#f6c7a0', hair='short', hairc='#7a4a24', top='#f3ede3', pants='#6b4f3a', shoe='#33333b', apron='#2f7d5b', long=False, glasses=1),
+    'lucia': dict(skin='#c98a5e', hair='bun',   hairc='#241612', top='#2e9bb5', pants='#353a52', shoe='#c8553d', badge=1, jacket=1),
+    'diego': dict(skin='#f0bd93', hair='short', hairc='#1f1712', top='#c8453c', pants='#2d3f63', shoe='#eee5d8', pack='#3b4150'),
+    'nina':  dict(skin='#8d5a3b', hair='long',  hairc='#140d0a', top='#f08ab4', pants='#3d4a6b', shoe='#f2ede4'),
+    'hugo':  dict(skin='#ffd2ad', hair='quiff', hairc='#c98a2c', top='#4b4f8f', pants='#8a7a62', shoe='#3b3b46', glasses=1, jacket=1),
+    'vale':  dict(skin='#f6c7a0', hair='pony',  hairc='#8a3f24', top='#7bb04a', pants='#3b4150', shoe='#7a4a9e', long=False),
+    'bruno': dict(skin='#e5a97f', hair='curly', hairc='#3a2416', top='#e08a2e', pants='#3f5648', shoe='#33333b'),
 }
 ROBOTS = {'bibo': dict(shell='#f3f1ec', glow='#4fd8ff'), 'nova': dict(shell='#c3cbd8', glow='#ffb347', metal=.55)}  # nosec B604 - "shell" is the robot body material, not a subprocess
 DOGS = {'canela': dict(fur='#c97f3c', light='#f7dcae', ear='#9a5424', collar='#d8463c'),
         'pixel': dict(fur='#eef0f2', light='#ffffff', ear='#8c96a8', glow='#54e6c8', robot=True)}
 DESKS = {'ana': dict(screen='#8fe0ff'), 'leo': dict(screen='#9dffc4', chair='#8a4b4b', mug='#f2c14e'), 'mia': dict(screen='#ffd98a', chair='#3f6660'),
+         'lucia': dict(screen='#9dffc4', chair='#2f5f6d'), 'diego': dict(screen='#ffd98a', chair='#40507a'), 'nina': dict(screen='#d6b3ff', mug='#f2c14e'),
+         'hugo': dict(screen='#8fe0ff', chair='#7a5238'), 'vale': dict(screen='#ffd98a', mug='#5aa0e0'), 'bruno': dict(screen='#9dffc4', chair='#8a4b4b'),
          'omar': dict(screen='#8fe0ff', mug='#5aa0e0'), 'sofi': dict(screen='#d6b3ff', chair='#514a78'), 'teo': dict(screen='#9dffc4', chair='#6a5140')}
 ANGLES = [90, 45, 0, -45, -90]   # screen-ground heading: 90 = towards the viewer
 NF = 8
@@ -385,29 +409,34 @@ def heading(beta):
     v = R * math.cos(b) - F * math.sin(b)
     return math.atan2(v.y, v.x) + math.pi / 2
 
-def walkers(name, maker, cfg, poser, idle):
-    sc = setup(96, 128, 48, 110)
+def cell(w, h, ax, ay): return setup(int(w * SS), int(h * SS), ax * SS, ay * SS)
+
+def walkers(name, maker, cfg, poser, idle, talk=None):
+    cell(88, 120, 44, 108)
     J = maker(cfg)
     for d, beta in enumerate(ANGLES):
         J['root'].rotation_euler = (0, 0, heading(beta))
         for f in range(NF):
             poser(J, f / NF); shoot(f'{OUT}/{name}_{d}_{f}.png')
         idle(J); shoot(f'{OUT}/{name}_{d}_i.png')
+        if talk and d in (1, 2):
+            for k in range(4):
+                talk(J, k); shoot(f'{OUT}/{name}_{d}_t{k}.png')
 
 def want(n): return not ONLY or n in ONLY
 
 for n, c in PEOPLE.items():
-    if want(n): walkers(n, person, c, pose_walk, pose_idle)
+    if want(n): walkers(n, person, c, pose_walk, pose_idle, pose_talk)
 for n, c in ROBOTS.items():
-    if want(n): walkers(n, robot, c, pose_robot, lambda J: pose_robot(J, .25, 0))
+    if want(n): walkers(n, robot, c, pose_robot, lambda J: pose_robot(J, .25, 0), pose_talk_robot)
 for n, c in DOGS.items():
     if want(n): walkers(n, dog, c, pose_dog, lambda J: pose_dog(J, .0, 0))
 for n, extra in DESKS.items():
     if want('desk_' + n):
-        setup(144, 136, 72, 106)
+        cell(144, 136, 72, 106)
         J = desk({**PEOPLE[n], **extra})
         J['root'].rotation_euler = (0, 0, math.pi / 2)          # seated person faces +X: down-right on screen
         for f in range(4):
             pose_type(J, f); shoot(f'{OUT}/desk_{n}_{f}.png')
 if want('plant'):
-    setup(64, 80, 32, 68); plant({}); shoot(f'{OUT}/plant.png')
+    cell(64, 80, 32, 68); plant({}); shoot(f'{OUT}/plant.png')
