@@ -5,6 +5,22 @@
 **Scope:** `index.html`, `styles.css`, `main.js`, `fonts/`, `_headers`, `serve.py` (local server), tests, scripts and CI workflows.
 **Verdict:** 🟡 **Approved with risks** (one low, accepted residual risk; see below).
 
+## Update 2026-12-22 (fourth): redesigned project pages
+
+Change: each city detail page has a new header, three fact cards built only from text the page already had, an animated crop of that building (same canvas art and characters), numbered steps beside the existing mock, and a restyled bottom bar. Fonts and texts unchanged; existing animations kept. No new dependencies, network calls, storage, forms or external links. Icons are inline SVG created with `createElementNS`. CSP script and style hashes recomputed.
+
+| Check | Result |
+| --- | --- |
+| `npm test` / `npm run build` | 22/22, 8 files |
+| pytest | 45 passed |
+| `scan_exposed_files.sh` | OK |
+| gitleaks (working tree) | no leaks |
+| semgrep p/javascript (extracted script) | 0 findings |
+| Chromium: 6 pages at 1280 and 390 px, 3 themes, reduced motion | no console errors, no horizontal overflow |
+| Safari, Firefox, physical phone, OWASP ZAP | Not verified |
+
+Verdict: 🟢 approved; the owner approved the design before merge. 27-point (static mode): Tested YES 13 · NO 0 · NOT VERIFIED 0 · N/A 14.
+
 ## Update 2026-12-22 (third): hover outlines follow the building walls
 
 Change: the six clickable zones (`ZONES`) were retraced on the artwork so the hover outline follows each building's roof and walls; the outline is thinner, tooltip anchoring uses the bounding box, and the crystal tower skips the chimney points it does not have. No new dependencies, assets or network access. CSP script hash recomputed.
