@@ -5,6 +5,23 @@
 **Scope:** `index.html`, `styles.css`, `main.js`, `fonts/`, `_headers`, `serve.py` (local server), tests, scripts and CI workflows.
 **Verdict:** 🟡 **Approved with risks** (one low, accepted residual risk; see below).
 
+## Update 2026-12-22 (third): hover outlines follow the building walls
+
+Change: the six clickable zones (`ZONES`) were retraced on the artwork so the hover outline follows each building's roof and walls; the outline is thinner, tooltip anchoring uses the bounding box, and the crystal tower skips the chimney points it does not have. No new dependencies, assets or network access. CSP script hash recomputed.
+
+| Check | Result |
+| --- | --- |
+| `npm test` / `npm run build` | 22/22, 8 files |
+| pytest | 45 passed |
+| `scan_exposed_files.sh` | OK |
+| gitleaks (working tree and full history) | no leaks |
+| semgrep p/javascript (extracted script) | 0 findings |
+| bandit (`tools/`, medium+) | no findings |
+| Chromium hover test, 6 zones x 3 themes | 18/18 show the right tooltip, no console errors |
+| Safari, Firefox, physical phone, OWASP ZAP | Not verified |
+
+Verdict: 🟢 approved. 27-point (static mode): Tested YES 13 · NO 0 · NOT VERIFIED 0 · N/A 14.
+
 ## Update 2026-12-22 (later): sharper characters, more of them, and conversations
 
 MODE A (static site). Threat model: no new data, input or network. The change adds decorative canvas drawing and fixed text in speech bubbles (`fillText`), and grows `index.html` from about 3.9 MB to 6.7 MB.
