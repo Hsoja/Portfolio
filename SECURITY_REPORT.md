@@ -258,3 +258,7 @@ Phone fixes: the city canvas no longer goes black while the browser bar resizes 
 ## Update 2026-12-22 (seventh)
 
 Fountain water now flows as continuous streams between the tiers (all three cities) and each tree sways with passing gusts. Frontend only, no new dependencies, network or inputs; CSP hashes recomputed. npm test 22/22, build OK, Chromium no console errors. Not verified: Safari, Firefox, physical phone. Pending owner approval before merge.
+
+## Update 2026-12-22 (eighth)
+
+More people and desks on every island. Data only (positions and short dialogue lines). npm test, build, pytest, gitleaks and semgrep run; Chromium no console errors. Not verified: Safari, Firefox, physical phone. Pending owner approval before merge.
