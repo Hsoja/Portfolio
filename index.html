@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-U4LndDyXEYhJ4EIq8WH8DOTtLkjp9SS6Qgs6DYzfdcE='; style-src 'sha256-zvSZoythu8CWKaZMo20jaX3lQ0v6h3l9fTJggW4z/3Q='; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IDoSa6M+xxPy8bKMCpvf1pMnpFm7KN8IBj2aeyXSpdQ='; style-src 'sha256-XxBE+GRPJ49iF4oKos+dDP1mJz30Tyg3j2Huzg9sRBY='; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hsoja · Portafolio</title>
@@ -108,7 +108,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .tb .logo{color:#FDFBF7}.tb .pill,.tb .tbtn{background:rgba(20,22,48,.72);color:#f3ecdc;border-color:rgba(224,184,74,.55)}
 .tb .tbtn:hover{border-color:var(--gold)}
 body.in .tb{display:none}
-#mapa{height:100vh;height:100dvh;min-height:0;padding:0;display:block;overflow:hidden;background:#02000C}
+#mapa{height:100vh;height:100lvh;min-height:0;padding:0;display:block;overflow:hidden;background:#02000C}
 #stage{width:100%;height:100%}
 #scene{width:100%;height:100%;aspect-ratio:auto;border-radius:0;box-shadow:none}
 #tip{background:#14162f;color:#f3ecdc}
@@ -372,15 +372,18 @@ const fx = x => x * K + OFFX, fy = y => y * K + OFFY + bobY;
 const cv = document.getElementById('scene');
 const ctx = cv.getContext('2d', { alpha: !!window.__banner });
 ctx.imageSmoothingEnabled = false;
+let painted = false;
 function layout() {
   const r = cv.getBoundingClientRect(); if (!r.width || !r.height) return;
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const TL = 340 * K; let w = CW * 1.06, h = w * r.height / r.width;   /* margen de seguridad: la ciudad nunca toca los bordes */
   if (h < CH + TL + 130) { h = CH + TL + 130; w = h * r.width / r.height; }   /* siempre queda algo de cielo arriba y abajo */
   WW = w; WH = h; OFFX = (WW - CW) / 2; OFFY = (WH - CH - TL) / 2;
-  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  const pw = Math.round(r.width * dpr), ph = Math.round(r.height * dpr);
+  if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
   SC = cv.width / WW;
   ctx.setTransform(SC, 0, 0, SC, 0, 0); ctx.imageSmoothingEnabled = false;
+  if (painted) render();   /* cambiar el tamaño borra el lienzo: se repinta en el mismo cuadro */
 }
 layout();
 if (window.ResizeObserver) new ResizeObserver(layout).observe(cv); window.addEventListener('resize', layout);
@@ -1160,9 +1163,13 @@ sync();
 const mapa = $('mapa'), hint = $('hint'), mq = window.matchMedia ? window.matchMedia('(max-width:820px)') : { matches: false };
 let centered = false;
 function centerMap() { if (mq.matches && !centered && mapa.scrollWidth > mapa.clientWidth + 4) { mapa.scrollLeft = (mapa.scrollWidth - mapa.clientWidth) / 2; centered = true; } }
-centerMap(); window.addEventListener('load', centerMap); window.addEventListener('resize', () => { centered = false; centerMap(); });
+centerMap(); window.addEventListener('load', centerMap); let lastW = window.innerWidth;
+window.addEventListener('resize', () => { if (window.innerWidth === lastW) return; lastW = window.innerWidth; centered = false; centerMap(); });
+/* en celular la barra y el aviso van fuera del mapa: Safari recorta lo fijo dentro de una zona que se desliza */
+function placeJump() { const host = mq.matches ? document.body : $('stage'); if (jump.parentElement !== host) { host.append(jump); if (hint) host.append(hint); } }
+placeJump(); if (mq.addEventListener) mq.addEventListener('change', placeJump);
 if (hint) { hint.hidden = !mq.matches; mapa.addEventListener('scroll', () => { if (Math.abs(mapa.scrollLeft - (mapa.scrollWidth - mapa.clientWidth) / 2) > 30) hint.hidden = true; }, { passive: true }); setTimeout(() => { hint.hidden = true; }, 7000); }
-window.addEventListener('scroll', () => { jump.classList.toggle('off', window.scrollY > window.innerHeight * 0.55); }, { passive: true });
+window.addEventListener('scroll', () => { jump.classList.toggle('off', $('contacto').getBoundingClientRect().top < window.innerHeight - 100); }, { passive: true });
 /* vista de ejemplo (Fase 1): Quant-lab ya dentro, dentro de la página */
 
 
@@ -1396,7 +1403,7 @@ function frame(now) {
   const dt = Math.min(0.06, (now - last) / 1000); last = now;
   if (!paused) simT += dt * speed;
   mix += (mixTo - mix) * Math.min(1, dt * 3.5); if (Math.abs(mixTo - mix) < 0.004) mix = mixTo;
-  render();
+  render(); painted = true;
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
