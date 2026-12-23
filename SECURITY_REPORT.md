@@ -246,3 +246,7 @@ The site is static: no server code, no accounts, no forms, no database, no secre
 ## Live-site links (2026-12-03)
 
 Added live-site links for Operativa.ia, Gloz and Quant-lab (all HTTP 200), updated the test allow-list for those three URLs and the test counts. Node tests, pytest, build, exposed-file scan and gitleaks (working tree) passed; checked in headless Chromium at 390 px with no errors or overflow. Semgrep and Bandit not run locally.
+
+## Update 2026-12-22 (fifth)
+
+Playback slowed to half speed (city, building scenes, page animations) at the owner's request. CSP hashes recomputed. npm test 22/22, pytest 45, gitleaks and semgrep clean, Chromium no console errors. Not verified: Safari, Firefox, physical phone.
