@@ -254,3 +254,7 @@ Playback slowed to half speed (city, building scenes, page animations) at the ow
 ## Update 2026-12-22 (sixth)
 
 Phone fixes: the city canvas no longer goes black while the browser bar resizes the page (repaint inside layout; map height 100lvh), horizontal position is kept, the project buttons are no longer clipped and hide when the contact footer shows. Reproduced in Chromium mobile emulation (8 of 9 resizes blank before, 0 after). Not verified: real iPhone Safari.
+
+## Update 2026-12-22 (seventh)
+
+Fountain water now flows as continuous streams between the tiers (all three cities) and each tree sways with passing gusts. Frontend only, no new dependencies, network or inputs; CSP hashes recomputed. npm test 22/22, build OK, Chromium no console errors. Not verified: Safari, Firefox, physical phone. Pending owner approval before merge.
