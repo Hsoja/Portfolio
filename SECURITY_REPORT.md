@@ -250,3 +250,7 @@ Added live-site links for Operativa.ia, Gloz and Quant-lab (all HTTP 200), updat
 ## Update 2026-12-22 (fifth)
 
 Playback slowed to half speed (city, building scenes, page animations) at the owner's request. CSP hashes recomputed. npm test 22/22, pytest 45, gitleaks and semgrep clean, Chromium no console errors. Not verified: Safari, Firefox, physical phone.
+
+## Update 2026-12-22 (sixth)
+
+Phone fixes: the city canvas no longer goes black while the browser bar resizes the page (repaint inside layout; map height 100lvh), horizontal position is kept, the project buttons are no longer clipped and hide when the contact footer shows. Reproduced in Chromium mobile emulation (8 of 9 resizes blank before, 0 after). Not verified: real iPhone Safari.
