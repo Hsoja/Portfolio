@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Pk+f3ByJci5auPIpByutlPBbLI1du1bFl1xJMW087x4='; style-src 'sha256-Yz+g4om6EDNAtKXToPkluwzVN9/YrfjjUKqVwwGMR0U='; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TzcpkGRKYLU1WUZvw+mMxyMLlbjzYSrTH742UFJc5Dg='; style-src 'sha256-Yz+g4om6EDNAtKXToPkluwzVN9/YrfjjUKqVwwGMR0U='; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hsoja · Portafolio</title>
@@ -407,12 +407,12 @@ function ellipse(cx, cy, rx, ry, col) {
 
 /* ---------- Zonas clicables (coordenadas de la imagen original) ---------- */
 const ZONES = {
-  arriba: [[355, 255], [600, 150], [905, 270], [900, 330], [700, 430], [470, 400], [360, 320]],
-  derecha: [[1300, 270], [1560, 185], [1800, 260], [1800, 370], [1650, 450], [1360, 420], [1295, 330]],
-  izquierda: [[330, 570], [600, 470], [960, 560], [990, 600], [830, 740], [560, 790], [340, 690]],
-  abajo: [[740, 830], [960, 740], [1380, 800], [1390, 880], [1200, 960], [920, 975], [745, 900]],
-  verde: [[1120, 640], [1400, 520], [1780, 590], [1790, 670], [1550, 800], [1260, 810], [1120, 700]],
-  centro: [[930, 330], [925, 190], [1010, 105], [1129, 68], [1250, 105], [1360, 190], [1362, 330], [1250, 352], [1010, 352]]
+  arriba: [[361, 238], [384, 229], [450, 217], [643, 147], [674, 151], [909, 250], [907, 324], [810, 370], [722, 399], [613, 434], [582, 426], [362, 335], [357, 258]],
+  derecha: [[1300, 279], [1323, 271], [1556, 182], [1571, 183], [1757, 246], [1777, 242], [1800, 252], [1808, 268], [1796, 284], [1794, 353], [1746, 374], [1647, 417], [1540, 463], [1516, 458], [1296, 363], [1295, 293]],
+  izquierda: [[342, 526], [386, 510], [593, 432], [615, 433], [984, 590], [983, 657], [857, 711], [694, 786], [677, 785], [349, 633], [344, 589], [327, 570], [327, 553]],
+  abajo: [[742, 806], [782, 791], [842, 774], [846, 730], [868, 720], [894, 730], [898, 768], [934, 742], [985, 724], [1000, 774], [1121, 774], [1138, 724], [1188, 742], [1222, 768], [1223, 730], [1248, 720], [1271, 730], [1274, 779], [1340, 795], [1385, 822], [1380, 892], [1335, 915], [1199, 962], [1130, 936], [999, 936], [930, 972], [750, 892], [742, 820]],
+  verde: [[1126, 598], [1164, 584], [1204, 575], [1435, 484], [1480, 480], [1716, 541], [1741, 537], [1785, 552], [1786, 597], [1731, 631], [1730, 694], [1625, 734], [1446, 805], [1323, 767], [1122, 685], [1121, 609]],
+  centro: [[976, 133], [1016, 112], [1016, 88], [1043, 88], [1044, 100], [1258, 107], [1259, 92], [1286, 94], [1286, 115], [1310, 121], [1310, 176], [1296, 188], [1294, 330], [1250, 333], [1174, 320], [1148, 332], [1080, 334], [1058, 318], [1001, 317], [938, 299], [939, 176], [952, 173]]
 };
 
 function inPoly(x, y, pts) {
@@ -1054,7 +1054,7 @@ function bgOpaque() { if (!_bgOp) { _bgOp = document.createElement('canvas'); _b
 const stage = $('stage'), tip = $('tip'), pp = $('pp'), dn = $('dn'), city = $('city'), vis = $('vis'), cityBody = $('citybody'), cityBar = $('citybar');
 const visited = new Set(); let current = null;
 const reduce = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-function centroid(k) { const z = ZONES[k]; let x = 0, y = 0; z.forEach(q => { x += q[0]; y += q[1]; }); return [fx(x / z.length) / WW * 100, fy(y / z.length) / WH * 100]; }
+function centroid(k) { const xs = ZONES[k].map(q => q[0]), ys = ZONES[k].map(q => q[1]); return [fx((Math.min(...xs) + Math.max(...xs)) / 2) / WW * 100, fy((Math.min(...ys) + Math.max(...ys)) / 2) / WH * 100]; }
 function enter(k, quick) {
   const c = centroid(Object.keys(WING).find(w => WING[w] === k));
   const go = () => {
@@ -1197,11 +1197,13 @@ function softClouds(t, back) {
 }
 /* ---------- Dibujo ---------- */
 function outline(k) {
-  const pts = ZONES[k].map(p => [fx(p[0]), fy(p[1])]);
+  /* la torre de cristal no tiene chimeneas: mismo contorno sin esas dos puntas */
+  const zone = theme === 2 && k === 'centro' ? ZONES[k].filter(p => p[1] > 100) : ZONES[k];
+  const pts = zone.map(p => [fx(p[0]), fy(p[1])]);
   ctx.save();
   ctx.beginPath(); ctx.rect(OFFX, fy(0) - 8, CW, IH * K + 16); ctx.clip();
   ctx.fillStyle = 'rgba(' + ACC[theme][1] + ',.16)'; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = ACC[theme][0]; ctx.lineWidth = 4; ctx.lineJoin = 'miter'; ctx.stroke();
+  ctx.strokeStyle = ACC[theme][0]; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.stroke();
   ctx.restore();
 }
 /* ---------- Plaza del mapa: farolas, luciérnagas y brillo del agua ---------- */
