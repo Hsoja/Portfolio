@@ -19,7 +19,7 @@ Change: each city detail page has a new header, three fact cards built only from
 | Chromium: 6 pages at 1280 and 390 px, 3 themes, reduced motion | no console errors, no horizontal overflow |
 | Safari, Firefox, physical phone, OWASP ZAP | Not verified |
 
-Verdict: 🟢 approved, pending the owner's visual approval before merge. 27-point (static mode): Tested YES 13 · NO 0 · NOT VERIFIED 0 · N/A 14.
+Verdict: 🟢 approved; the owner approved the design before merge. 27-point (static mode): Tested YES 13 · NO 0 · NOT VERIFIED 0 · N/A 14.
 
 ## Update 2026-12-22 (third): hover outlines follow the building walls
 
