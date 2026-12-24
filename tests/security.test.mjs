@@ -25,7 +25,7 @@ const parseCsp = (s) => Object.fromEntries(
 );
 
 // Only these external hosts may appear in links.
-const ALLOWED_HOSTS = new Set(['github.com', 'hsoja.github.io', 'www.linkedin.com']);
+const ALLOWED_HOSTS = new Set(['github.com', 'hsoja.github.io', 'hsoja-quant-lab.pages.dev', 'www.linkedin.com']);
 
 test('CSP meta tag exists and is strict', () => {
   assert.ok(metaCsp, 'missing CSP meta tag');
@@ -87,7 +87,7 @@ test('external links go to allow-listed hosts and use rel="noopener noreferrer"'
   for (const [tag, url] of anchors) {
     assert.ok(ALLOWED_HOSTS.has(new URL(url).hostname), `unexpected host: ${url}`);
     // Our own project sites open in the same tab: some in-app browsers ignore new tabs.
-    if (/^https:\/\/hsoja\.github\.io\//.test(url)) assert.doesNotMatch(tag, /target=/);
+    if (/^https:\/\/(hsoja\.github\.io|hsoja-quant-lab\.pages\.dev)\//.test(url)) assert.doesNotMatch(tag, /target=/);
     else assert.match(tag, /target="_blank"/);
     assert.match(tag, /rel="noopener noreferrer"/, `missing rel on ${url}`);
   }

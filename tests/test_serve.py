@@ -132,7 +132,7 @@ def test_external_links_are_safe_and_documented():
         "https://hsoja.github.io/TradePro/",
         "https://hsoja.github.io/Operativa.ia/",
         "https://hsoja.github.io/Gloz/",
-        "https://hsoja.github.io/quant-lab/",
+        "https://hsoja-quant-lab.pages.dev/",
         "https://www.linkedin.com/in/katherine-gonz",
     )
     for tag in re.findall(r"<a\s[^>]*href=\"https?://[^\"]+\"[^>]*>", HTML):
