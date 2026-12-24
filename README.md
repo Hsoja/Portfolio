@@ -51,7 +51,7 @@ Spanish-language site for Katherine González (Hsoja), a Software Engineering st
 ├── scripts/                 build.sh (copies public files to _site/), scan_exposed_files.sh
 ├── docs/                    Screenshot
 ├── .github/                 CI security pipeline, Pages deployment, Dependabot
-└── SECURITY_REPORT.md       Latest audit results
+└── SECURITY_REPORT.md       Public security summary
 ```
 
 ## Run it locally
@@ -83,7 +83,7 @@ python3 serve.py                # then open http://127.0.0.1:8000
 - **Regression tests** enforce all of the above on every push, alongside gitleaks (full history) and Semgrep in CI.
 - Only the public files are deployed (to the `gh-pages` branch, after the tests pass); tests, scripts, docs and `serve.py` never reach the live site.
 
-Details and results are in [SECURITY_REPORT.md](SECURITY_REPORT.md).
+A public summary is in [SECURITY_REPORT.md](SECURITY_REPORT.md).
 
 ## License
 
