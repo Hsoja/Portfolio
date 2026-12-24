@@ -25,7 +25,7 @@ Spanish-language site for Katherine González (Hsoja), a Software Engineering st
 | [Operativa.ia](https://github.com/Hsoja/Operativa.ia) | Multi-user AI operations platform for small service businesses (FastAPI, React, TypeScript, Streamlit). In development. [Live site](https://hsoja.github.io/Operativa.ia/). |
 | [Gloz](https://github.com/Hsoja/Gloz) | Secure property search web app (Flask, SQLite, Argon2id). [Live site](https://hsoja.github.io/Gloz/). |
 | [TradePro](https://github.com/Hsoja/TradePro) | Live market news and quotes portal (Astro, TypeScript). [Live site](https://hsoja.github.io/TradePro/). |
-| [Quant-lab](https://github.com/Hsoja/quant-lab) | Separates facts verified in official filings (with exact citations) from simulated Monte Carlo scenarios. [Live site](https://hsoja.github.io/quant-lab/). |
+| [Quant-lab](https://github.com/Hsoja/quant-lab) | Separates facts verified in official filings (with exact citations) from simulated Monte Carlo scenarios. [Live site](https://hsoja-quant-lab.pages.dev/). |
 
 ## Tech stack
 
