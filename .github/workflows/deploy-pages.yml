@@ -37,7 +37,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin gh-pages
           git worktree add /tmp/pub origin/gh-pages -B gh-pages
-          rsync -a --delete --exclude .git _site/ /tmp/pub/
+          rsync -a --checksum --delete --exclude .git _site/ /tmp/pub/
           cd /tmp/pub
           git add -A
           if git diff --cached --quiet; then
